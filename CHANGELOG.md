@@ -2,6 +2,81 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.8.0] - 2026-12-10
+
+Upstream upgrade to `payjoin 1.3.0` (`payjoin-ffi 0.26.0` at rev `dfe8864`,
+the `payjoin-ffi-0.26.0` release tag). Changes how a receiver learns which
+transaction resolved its session. Contains breaking changes to the generated
+receiver API; the high-level wrapper API is source compatible.
+
+### Changed
+
+- Updated `payjoin` to `1.3.0` (from `1.2.0`) and `payjoin-ffi` to `0.26.0`
+  (from `0.25.0` at rev `13f9f82`).
+- **Breaking:** removed `Monitor.checkForTransaction`, with its
+  `TransactionFinder` callback and `MonitorTransition`. It closed the session
+  on first sight of a predicted txid and never saw a spend that was neither
+  the proposal nor the fallback. Use `classifyTx` and `closeSession` instead.
+  To migrate:
+  - `closeSession` on a `Monitor` records `PayjoinProposalSent` whichever
+    transaction resolved the session, where `checkForTransaction` recorded
+    `Success(txid)` or `FallbackBroadcasted`. Store `resolvedBy()` and the
+    txid yourself if your app needs them.
+  - `classifyTx` also classifies unconfirmed transactions. Call
+    `closeSession` only once the transaction reaches your confirmation depth.
+  - Non-SegWit senders no longer need special handling.
+  - A `Resolution` can't be persisted, so classify the transaction again
+    after a restart.
+- **Breaking:** removed `proposalTxidIsStable` from every receiver state. It
+  checked only the sender's inputs, so a legacy or P2SH-wrapped receiver input
+  could change the txid even when it returned true. Use `classifyTx` instead.
+- **Breaking:** `InputPairError.InvalidTransaction` (added in 0.7.0) is
+  replaced by `InputPairError.TransactionDecode`, which wraps a
+  `TransactionParseError`.
+
+### Added
+
+- `classifyTx` on every receiver state from `MaybeInputsOwned` through
+  `Monitor`, and `classifyReceiverTx` for a session in any state. Pass each
+  consensus-encoded transaction the wallet receives. It returns a `Resolution`
+  whose `resolvedBy()` is `ResolvedBy.Payjoin`, `ResolvedBy.Fallback` or
+  `ResolvedBy.Unrecognized`, or `undefined` for a transaction that spends none
+  of the sender's original inputs. It recognizes the proposal even after a
+  non-SegWit sender's signature changes its txid, and never reports `Payjoin`
+  before `PayjoinProposal`.
+- `closeSession` on the same states, and `closeReceiverSession` for a session
+  in any state. Each takes a `Resolution` and returns a `CloseTransition` that
+  ends the session, without broadcasting the fallback, once the wallet decides
+  the transaction has enough confirmations. Saving it fails without persisting
+  if the resolution was classified from another session.
+- `TransactionParseError`, thrown by `classifyTx` and `classifyReceiverTx` for
+  bytes that don't decode as a transaction.
+
+### Deprecated
+
+- `MaybeInputsOwned.extractTxToScheduleBroadcast`. Cancel the session when the
+  payjoin fails and broadcast the `fallbackTx()` of the resulting
+  `ReceiverPendingFallback` instead.
+
+### Fixed
+
+- Updated `quinn-udp` to `0.5.16`
+  ([RUSTSEC-2026-0538](https://rustsec.org/advisories/RUSTSEC-2026-0538)),
+  `rustls-webpki` to `0.103.17`
+  ([RUSTSEC-2026-0382](https://rustsec.org/advisories/RUSTSEC-2026-0382)),
+  `webpki-roots` to `1.0.12`
+  ([RUSTSEC-2026-0381](https://rustsec.org/advisories/RUSTSEC-2026-0381)),
+  `serde_json` to `1.0.157`
+  ([RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649),
+  [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650),
+  [RUSTSEC-2026-0659](https://rustsec.org/advisories/RUSTSEC-2026-0659)),
+  `url` to `2.5.9`
+  ([RUSTSEC-2026-0592](https://rustsec.org/advisories/RUSTSEC-2026-0592)),
+  `rustix` to `1.1.6`
+  ([RUSTSEC-2026-0486](https://rustsec.org/advisories/RUSTSEC-2026-0486)) and
+  `tokio` to `1.54.1`
+  ([RUSTSEC-2026-0386](https://rustsec.org/advisories/RUSTSEC-2026-0386)).
+
 ## [0.7.0] - 2026-10-18
 
 Upstream upgrade to `payjoin 1.2.0` (`payjoin-ffi 0.25.0` at rev `13f9f82`,
