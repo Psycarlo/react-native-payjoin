@@ -198,12 +198,6 @@ extern "C" {
     RustBuffer * uniffi_out_return, RustCallStatus* rust_call_status
     );
     typedef void
-    (*UniffiCallbackInterfaceTransactionFinderMethod0)(
-    uint64_t uniffi_handle, 
-    RustBuffer txid, 
-    RustBuffer * uniffi_out_return, RustCallStatus* rust_call_status
-    );
-    typedef void
     (*UniffiCallbackInterfaceJsonSenderSessionPersisterMethod0)(
     uint64_t uniffi_handle, 
     RustBuffer event, 
@@ -272,11 +266,7 @@ extern "C" {
         UniffiCallbackInterfaceFree uniffi_free;
         UniffiCallbackInterfaceClone uniffi_clone;
         UniffiCallbackInterfaceProcessPsbtMethod0 callback;
-    } UniffiVTableCallbackInterfaceProcessPsbt;typedef struct UniffiVTableCallbackInterfaceTransactionFinder {
-        UniffiCallbackInterfaceFree uniffi_free;
-        UniffiCallbackInterfaceClone uniffi_clone;
-        UniffiCallbackInterfaceTransactionFinderMethod0 callback;
-    } UniffiVTableCallbackInterfaceTransactionFinder;typedef struct UniffiVTableCallbackInterfaceJsonSenderSessionPersister {
+    } UniffiVTableCallbackInterfaceProcessPsbt;typedef struct UniffiVTableCallbackInterfaceJsonSenderSessionPersister {
         UniffiCallbackInterfaceFree uniffi_free;
         UniffiCallbackInterfaceClone uniffi_clone;
         UniffiCallbackInterfaceJsonSenderSessionPersisterMethod0 save;
@@ -404,6 +394,23 @@ extern "C" {
         RustCallStatus *uniffi_out_err
     );
     /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_canceltransition_save_async(
+        /*handle*/ uint64_t ptr, 
+        /*handle*/ uint64_t persister
+    );
+    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_clone_closetransition(
+        /*handle*/ uint64_t handle, 
+        RustCallStatus *uniffi_out_err
+    );
+    void uniffi_payjoin_ffi_fn_free_closetransition(
+        /*handle*/ uint64_t handle, 
+        RustCallStatus *uniffi_out_err
+    );
+    void uniffi_payjoin_ffi_fn_method_closetransition_save(
+        /*handle*/ uint64_t ptr, 
+        /*handle*/ uint64_t persister, 
+        RustCallStatus *uniffi_out_err
+    );
+    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_closetransition_save_async(
         /*handle*/ uint64_t ptr, 
         /*handle*/ uint64_t persister
     );
@@ -726,15 +733,21 @@ extern "C" {
         /*handle*/ uint64_t is_owned, 
         RustCallStatus *uniffi_out_err
     );
+    RustBuffer uniffi_payjoin_ffi_fn_method_maybeinputsowned_classify_tx(
+        /*handle*/ uint64_t ptr, 
+        RustBuffer tx, 
+        RustCallStatus *uniffi_out_err
+    );
+    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_maybeinputsowned_close_session(
+        /*handle*/ uint64_t ptr, 
+        /*handle*/ uint64_t resolution, 
+        RustCallStatus *uniffi_out_err
+    );
     RustBuffer uniffi_payjoin_ffi_fn_method_maybeinputsowned_extract_tx_to_schedule_broadcast(
         /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
     RustBuffer uniffi_payjoin_ffi_fn_method_maybeinputsowned_inputs_owned_checklist(
-        /*handle*/ uint64_t ptr, 
-        RustCallStatus *uniffi_out_err
-    );
-    int8_t uniffi_payjoin_ffi_fn_method_maybeinputsowned_proposal_txid_is_stable(
         /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
@@ -777,11 +790,17 @@ extern "C" {
         /*handle*/ uint64_t is_known, 
         RustCallStatus *uniffi_out_err
     );
-    RustBuffer uniffi_payjoin_ffi_fn_method_maybeinputsseen_inputs_seen_checklist(
+    RustBuffer uniffi_payjoin_ffi_fn_method_maybeinputsseen_classify_tx(
         /*handle*/ uint64_t ptr, 
+        RustBuffer tx, 
         RustCallStatus *uniffi_out_err
     );
-    int8_t uniffi_payjoin_ffi_fn_method_maybeinputsseen_proposal_txid_is_stable(
+    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_maybeinputsseen_close_session(
+        /*handle*/ uint64_t ptr, 
+        /*handle*/ uint64_t resolution, 
+        RustCallStatus *uniffi_out_err
+    );
+    RustBuffer uniffi_payjoin_ffi_fn_method_maybeinputsseen_inputs_seen_checklist(
         /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
@@ -814,31 +833,15 @@ extern "C" {
         /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
-    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_monitor_check_for_transaction(
+    RustBuffer uniffi_payjoin_ffi_fn_method_monitor_classify_tx(
         /*handle*/ uint64_t ptr, 
-        /*handle*/ uint64_t find_transaction, 
+        RustBuffer tx, 
         RustCallStatus *uniffi_out_err
     );
-    int8_t uniffi_payjoin_ffi_fn_method_monitor_proposal_txid_is_stable(
+    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_monitor_close_session(
         /*handle*/ uint64_t ptr, 
+        /*handle*/ uint64_t resolution, 
         RustCallStatus *uniffi_out_err
-    );
-    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_clone_monitortransition(
-        /*handle*/ uint64_t handle, 
-        RustCallStatus *uniffi_out_err
-    );
-    void uniffi_payjoin_ffi_fn_free_monitortransition(
-        /*handle*/ uint64_t handle, 
-        RustCallStatus *uniffi_out_err
-    );
-    void uniffi_payjoin_ffi_fn_method_monitortransition_save(
-        /*handle*/ uint64_t ptr, 
-        /*handle*/ uint64_t persister, 
-        RustCallStatus *uniffi_out_err
-    );
-    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_monitortransition_save_async(
-        /*handle*/ uint64_t ptr, 
-        /*handle*/ uint64_t persister
     );
     /*handle*/ uint64_t uniffi_payjoin_ffi_fn_clone_outputownedchecklistitem(
         /*handle*/ uint64_t handle, 
@@ -874,16 +877,22 @@ extern "C" {
         /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
+    RustBuffer uniffi_payjoin_ffi_fn_method_outputsunknown_classify_tx(
+        /*handle*/ uint64_t ptr, 
+        RustBuffer tx, 
+        RustCallStatus *uniffi_out_err
+    );
+    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_outputsunknown_close_session(
+        /*handle*/ uint64_t ptr, 
+        /*handle*/ uint64_t resolution, 
+        RustCallStatus *uniffi_out_err
+    );
     /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_outputsunknown_identify_receiver_outputs(
         /*handle*/ uint64_t ptr, 
         /*handle*/ uint64_t is_receiver_output, 
         RustCallStatus *uniffi_out_err
     );
     RustBuffer uniffi_payjoin_ffi_fn_method_outputsunknown_outputs_owned_checklist(
-        /*handle*/ uint64_t ptr, 
-        RustCallStatus *uniffi_out_err
-    );
-    int8_t uniffi_payjoin_ffi_fn_method_outputsunknown_proposal_txid_is_stable(
         /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
@@ -916,6 +925,16 @@ extern "C" {
         /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
+    RustBuffer uniffi_payjoin_ffi_fn_method_payjoinproposal_classify_tx(
+        /*handle*/ uint64_t ptr, 
+        RustBuffer tx, 
+        RustCallStatus *uniffi_out_err
+    );
+    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_payjoinproposal_close_session(
+        /*handle*/ uint64_t ptr, 
+        /*handle*/ uint64_t resolution, 
+        RustCallStatus *uniffi_out_err
+    );
     RustBuffer uniffi_payjoin_ffi_fn_method_payjoinproposal_create_post_request(
         /*handle*/ uint64_t ptr, 
         RustBuffer ohttp_relay, 
@@ -925,10 +944,6 @@ extern "C" {
         /*handle*/ uint64_t ptr, 
         RustBuffer body, 
         /*handle*/ uint64_t ohttp_context, 
-        RustCallStatus *uniffi_out_err
-    );
-    int8_t uniffi_payjoin_ffi_fn_method_payjoinproposal_proposal_txid_is_stable(
-        /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
     RustBuffer uniffi_payjoin_ffi_fn_method_payjoinproposal_psbt(
@@ -997,6 +1012,16 @@ extern "C" {
         /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
+    RustBuffer uniffi_payjoin_ffi_fn_method_provisionalproposal_classify_tx(
+        /*handle*/ uint64_t ptr, 
+        RustBuffer tx, 
+        RustCallStatus *uniffi_out_err
+    );
+    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_provisionalproposal_close_session(
+        /*handle*/ uint64_t ptr, 
+        /*handle*/ uint64_t resolution, 
+        RustCallStatus *uniffi_out_err
+    );
     /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_provisionalproposal_finalize_proposal(
         /*handle*/ uint64_t ptr, 
         /*handle*/ uint64_t process_psbt, 
@@ -1005,10 +1030,6 @@ extern "C" {
     /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_provisionalproposal_finalize_signed_proposal(
         /*handle*/ uint64_t ptr, 
         RustBuffer signed_psbt, 
-        RustCallStatus *uniffi_out_err
-    );
-    int8_t uniffi_payjoin_ffi_fn_method_provisionalproposal_proposal_txid_is_stable(
-        /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
     RustBuffer uniffi_payjoin_ffi_fn_method_provisionalproposal_psbt_to_sign(
@@ -1149,20 +1170,16 @@ extern "C" {
         /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
-    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_clone_transactionfinder(
+    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_clone_resolution(
         /*handle*/ uint64_t handle, 
         RustCallStatus *uniffi_out_err
     );
-    void uniffi_payjoin_ffi_fn_free_transactionfinder(
+    void uniffi_payjoin_ffi_fn_free_resolution(
         /*handle*/ uint64_t handle, 
         RustCallStatus *uniffi_out_err
     );
-    void uniffi_payjoin_ffi_fn_init_callback_vtable_transactionfinder(
-        UniffiVTableCallbackInterfaceTransactionFinder * vtable
-    );
-    RustBuffer uniffi_payjoin_ffi_fn_method_transactionfinder_callback(
+    RustBuffer uniffi_payjoin_ffi_fn_method_resolution_resolved_by(
         /*handle*/ uint64_t ptr, 
-        RustBuffer txid, 
         RustCallStatus *uniffi_out_err
     );
     /*handle*/ uint64_t uniffi_payjoin_ffi_fn_clone_uncheckedoriginalpayload(
@@ -1232,8 +1249,14 @@ extern "C" {
         /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
-    int8_t uniffi_payjoin_ffi_fn_method_wantsfeerange_proposal_txid_is_stable(
+    RustBuffer uniffi_payjoin_ffi_fn_method_wantsfeerange_classify_tx(
         /*handle*/ uint64_t ptr, 
+        RustBuffer tx, 
+        RustCallStatus *uniffi_out_err
+    );
+    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_wantsfeerange_close_session(
+        /*handle*/ uint64_t ptr, 
+        /*handle*/ uint64_t resolution, 
         RustCallStatus *uniffi_out_err
     );
     /*handle*/ uint64_t uniffi_payjoin_ffi_fn_clone_wantsfeerangetransition(
@@ -1265,6 +1288,16 @@ extern "C" {
         /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
+    RustBuffer uniffi_payjoin_ffi_fn_method_wantsinputs_classify_tx(
+        /*handle*/ uint64_t ptr, 
+        RustBuffer tx, 
+        RustCallStatus *uniffi_out_err
+    );
+    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_wantsinputs_close_session(
+        /*handle*/ uint64_t ptr, 
+        /*handle*/ uint64_t resolution, 
+        RustCallStatus *uniffi_out_err
+    );
     /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_wantsinputs_commit_inputs(
         /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
@@ -1272,10 +1305,6 @@ extern "C" {
     /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_wantsinputs_contribute_inputs(
         /*handle*/ uint64_t ptr, 
         RustBuffer replacement_inputs, 
-        RustCallStatus *uniffi_out_err
-    );
-    int8_t uniffi_payjoin_ffi_fn_method_wantsinputs_proposal_txid_is_stable(
-        /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
     /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_wantsinputs_try_preserving_privacy(
@@ -1312,15 +1341,21 @@ extern "C" {
         /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
+    RustBuffer uniffi_payjoin_ffi_fn_method_wantsoutputs_classify_tx(
+        /*handle*/ uint64_t ptr, 
+        RustBuffer tx, 
+        RustCallStatus *uniffi_out_err
+    );
+    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_wantsoutputs_close_session(
+        /*handle*/ uint64_t ptr, 
+        /*handle*/ uint64_t resolution, 
+        RustCallStatus *uniffi_out_err
+    );
     /*handle*/ uint64_t uniffi_payjoin_ffi_fn_method_wantsoutputs_commit_outputs(
         /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
     RustBuffer uniffi_payjoin_ffi_fn_method_wantsoutputs_output_substitution(
-        /*handle*/ uint64_t ptr, 
-        RustCallStatus *uniffi_out_err
-    );
-    int8_t uniffi_payjoin_ffi_fn_method_wantsoutputs_proposal_txid_is_stable(
         /*handle*/ uint64_t ptr, 
         RustCallStatus *uniffi_out_err
     );
@@ -2175,6 +2210,16 @@ extern "C" {
         RustBuffer signed_psbt_base64, 
         RustCallStatus *uniffi_out_err
     );
+    RustBuffer uniffi_payjoin_ffi_fn_func_classify_receiver_tx(
+        RustBuffer session, 
+        RustBuffer tx, 
+        RustCallStatus *uniffi_out_err
+    );
+    /*handle*/ uint64_t uniffi_payjoin_ffi_fn_func_close_receiver_session(
+        RustBuffer session, 
+        /*handle*/ uint64_t resolution, 
+        RustCallStatus *uniffi_out_err
+    );
     /*handle*/ uint64_t uniffi_payjoin_ffi_fn_func_replay_receiver_event_log(
         /*handle*/ uint64_t persister, 
         RustCallStatus *uniffi_out_err
@@ -2394,6 +2439,10 @@ extern "C" {
     );
     uint16_t uniffi_payjoin_ffi_checksum_func_receiver_manual_finalize(
     );
+    uint16_t uniffi_payjoin_ffi_checksum_func_classify_receiver_tx(
+    );
+    uint16_t uniffi_payjoin_ffi_checksum_func_close_receiver_session(
+    );
     uint16_t uniffi_payjoin_ffi_checksum_func_replay_receiver_event_log(
     );
     uint16_t uniffi_payjoin_ffi_checksum_func_replay_receiver_event_log_async(
@@ -2411,6 +2460,10 @@ extern "C" {
     uint16_t uniffi_payjoin_ffi_checksum_method_canceltransition_save(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_canceltransition_save_async(
+    );
+    uint16_t uniffi_payjoin_ffi_checksum_method_closetransition_save(
+    );
+    uint16_t uniffi_payjoin_ffi_checksum_method_closetransition_save_async(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_hasreplyableerror_cancel(
     );
@@ -2472,11 +2525,13 @@ extern "C" {
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_maybeinputsowned_check_inputs_not_owned(
     );
+    uint16_t uniffi_payjoin_ffi_checksum_method_maybeinputsowned_classify_tx(
+    );
+    uint16_t uniffi_payjoin_ffi_checksum_method_maybeinputsowned_close_session(
+    );
     uint16_t uniffi_payjoin_ffi_checksum_method_maybeinputsowned_extract_tx_to_schedule_broadcast(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_maybeinputsowned_inputs_owned_checklist(
-    );
-    uint16_t uniffi_payjoin_ffi_checksum_method_maybeinputsowned_proposal_txid_is_stable(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_maybeinputsownedtransition_save(
     );
@@ -2488,9 +2543,11 @@ extern "C" {
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_maybeinputsseen_check_no_inputs_seen_before(
     );
-    uint16_t uniffi_payjoin_ffi_checksum_method_maybeinputsseen_inputs_seen_checklist(
+    uint16_t uniffi_payjoin_ffi_checksum_method_maybeinputsseen_classify_tx(
     );
-    uint16_t uniffi_payjoin_ffi_checksum_method_maybeinputsseen_proposal_txid_is_stable(
+    uint16_t uniffi_payjoin_ffi_checksum_method_maybeinputsseen_close_session(
+    );
+    uint16_t uniffi_payjoin_ffi_checksum_method_maybeinputsseen_inputs_seen_checklist(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_maybeinputsseentransition_save(
     );
@@ -2498,13 +2555,9 @@ extern "C" {
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_monitor_cancel(
     );
-    uint16_t uniffi_payjoin_ffi_checksum_method_monitor_check_for_transaction(
+    uint16_t uniffi_payjoin_ffi_checksum_method_monitor_classify_tx(
     );
-    uint16_t uniffi_payjoin_ffi_checksum_method_monitor_proposal_txid_is_stable(
-    );
-    uint16_t uniffi_payjoin_ffi_checksum_method_monitortransition_save(
-    );
-    uint16_t uniffi_payjoin_ffi_checksum_method_monitortransition_save_async(
+    uint16_t uniffi_payjoin_ffi_checksum_method_monitor_close_session(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_outputownedchecklistitem_mark(
     );
@@ -2514,11 +2567,13 @@ extern "C" {
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_outputsunknown_cancel(
     );
+    uint16_t uniffi_payjoin_ffi_checksum_method_outputsunknown_classify_tx(
+    );
+    uint16_t uniffi_payjoin_ffi_checksum_method_outputsunknown_close_session(
+    );
     uint16_t uniffi_payjoin_ffi_checksum_method_outputsunknown_identify_receiver_outputs(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_outputsunknown_outputs_owned_checklist(
-    );
-    uint16_t uniffi_payjoin_ffi_checksum_method_outputsunknown_proposal_txid_is_stable(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_outputsunknowntransition_save(
     );
@@ -2526,11 +2581,13 @@ extern "C" {
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_payjoinproposal_cancel(
     );
+    uint16_t uniffi_payjoin_ffi_checksum_method_payjoinproposal_classify_tx(
+    );
+    uint16_t uniffi_payjoin_ffi_checksum_method_payjoinproposal_close_session(
+    );
     uint16_t uniffi_payjoin_ffi_checksum_method_payjoinproposal_create_post_request(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_payjoinproposal_process_response(
-    );
-    uint16_t uniffi_payjoin_ffi_checksum_method_payjoinproposal_proposal_txid_is_stable(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_payjoinproposal_psbt(
     );
@@ -2546,11 +2603,13 @@ extern "C" {
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_provisionalproposal_cancel(
     );
+    uint16_t uniffi_payjoin_ffi_checksum_method_provisionalproposal_classify_tx(
+    );
+    uint16_t uniffi_payjoin_ffi_checksum_method_provisionalproposal_close_session(
+    );
     uint16_t uniffi_payjoin_ffi_checksum_method_provisionalproposal_finalize_proposal(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_provisionalproposal_finalize_signed_proposal(
-    );
-    uint16_t uniffi_payjoin_ffi_checksum_method_provisionalproposal_proposal_txid_is_stable(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_provisionalproposal_psbt_to_sign(
     );
@@ -2582,7 +2641,7 @@ extern "C" {
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_replayresult_state(
     );
-    uint16_t uniffi_payjoin_ffi_checksum_method_transactionfinder_callback(
+    uint16_t uniffi_payjoin_ffi_checksum_method_resolution_resolved_by(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_uncheckedoriginalpayload_apply_broadcast_suitability(
     );
@@ -2602,7 +2661,9 @@ extern "C" {
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_wantsfeerange_cancel(
     );
-    uint16_t uniffi_payjoin_ffi_checksum_method_wantsfeerange_proposal_txid_is_stable(
+    uint16_t uniffi_payjoin_ffi_checksum_method_wantsfeerange_classify_tx(
+    );
+    uint16_t uniffi_payjoin_ffi_checksum_method_wantsfeerange_close_session(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_wantsfeerangetransition_save(
     );
@@ -2610,11 +2671,13 @@ extern "C" {
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_wantsinputs_cancel(
     );
+    uint16_t uniffi_payjoin_ffi_checksum_method_wantsinputs_classify_tx(
+    );
+    uint16_t uniffi_payjoin_ffi_checksum_method_wantsinputs_close_session(
+    );
     uint16_t uniffi_payjoin_ffi_checksum_method_wantsinputs_commit_inputs(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_wantsinputs_contribute_inputs(
-    );
-    uint16_t uniffi_payjoin_ffi_checksum_method_wantsinputs_proposal_txid_is_stable(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_wantsinputs_try_preserving_privacy(
     );
@@ -2624,11 +2687,13 @@ extern "C" {
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_wantsoutputs_cancel(
     );
+    uint16_t uniffi_payjoin_ffi_checksum_method_wantsoutputs_classify_tx(
+    );
+    uint16_t uniffi_payjoin_ffi_checksum_method_wantsoutputs_close_session(
+    );
     uint16_t uniffi_payjoin_ffi_checksum_method_wantsoutputs_commit_outputs(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_wantsoutputs_output_substitution(
-    );
-    uint16_t uniffi_payjoin_ffi_checksum_method_wantsoutputs_proposal_txid_is_stable(
     );
     uint16_t uniffi_payjoin_ffi_checksum_method_wantsoutputs_replace_receiver_outputs(
     );
@@ -4102,121 +4167,6 @@ namespace uniffi::payjoin::st::vtablecallbackinterfaceprocesspsbt::vtablecallbac
         rsLambda = nullptr;
     }
 } // namespace uniffi::payjoin::st::vtablecallbackinterfaceprocesspsbt::vtablecallbackinterfaceprocesspsbt::free
-
-// Callback function: uniffi::payjoin::st::vtablecallbackinterfacetransactionfinder::vtablecallbackinterfacetransactionfinder::free::UniffiCallbackInterfaceFree
-//
-// We have the following constraints:
-// - we need to pass a function pointer to Rust.
-// - we need a jsi::Runtime and jsi::Function to call into JS.
-// - function pointers can't store state, so we can't use a lamda.
-//
-// For this, we store a lambda as a global, as `rsLambda`. The `callback` function calls
-// the lambda, which itself calls the `body` which then calls into JS.
-//
-// We then give the `callback` function pointer to Rust which will call the lambda sometime in the
-// future.
-namespace uniffi::payjoin::st::vtablecallbackinterfacetransactionfinder::vtablecallbackinterfacetransactionfinder::free {
-    using namespace facebook;
-
-    // We need to store a lambda in a global so we can call it from
-    // a function pointer. The function pointer is passed to Rust.
-    static std::function<void(uint64_t)> rsLambda = nullptr;
-
-    // This is the main body of the callback. It's called from the lambda,
-    // which itself is called from the callback function which is passed to Rust.
-    static void body(jsi::Runtime &rt,
-                     std::shared_ptr<uniffi_runtime::UniffiCallInvoker> callInvoker,
-                     std::shared_ptr<jsi::Value> callbackValue
-            ,uint64_t rs_handle) {
-
-        // Convert the arguments from Rust, into jsi::Values.
-        // We'll use the Bridging class to do this…
-        auto js_handle = uniffi_jsi::Bridging<uint64_t>::toJs(rt, callInvoker, rs_handle);
-
-        // Now we are ready to call the callback.
-        // We are already on the JS thread, because this `body` function was
-        // invoked from the CallInvoker.
-        try {
-            // Getting the callback function
-            auto cb = callbackValue->asObject(rt).asFunction(rt);
-            auto uniffiResult = cb.call(rt, js_handle
-            );
-
-            
-
-            
-        } catch (const jsi::JSError &error) {
-            std::cout << "Error in callback UniffiCallbackInterfaceFree: "
-                    << error.what() << std::endl;
-            throw error;
-        }
-    }
-
-    static void callback(uint64_t rs_handle) {
-        // If the runtime has shutdown, then there is no point in trying to
-        // call into Javascript. BUT how do we tell if the runtime has shutdown?
-        //
-        // Answer: the module destructor calls into callback `cleanup` method,
-        // which nulls out the rsLamda.
-        //
-        // If rsLamda is null, then there is no runtime to call into.
-        if (rsLambda == nullptr) {
-            // This only occurs when destructors are calling into Rust free/drop,
-            // which causes the JS callback to be dropped.
-            return;
-        }
-
-        // The runtime, the actual callback jsi::funtion, and the callInvoker
-        // are all in the lambda.
-        rsLambda(
-            rs_handle);
-    }
-
-    [[maybe_unused]] static UniffiCallbackInterfaceFree
-    makeCallbackFunction( // uniffi::payjoin::st::vtablecallbackinterfacetransactionfinder::vtablecallbackinterfacetransactionfinder::free
-                    jsi::Runtime &rt,
-                     std::shared_ptr<uniffi_runtime::UniffiCallInvoker> callInvoker,
-                     const jsi::Value &value) {
-        if (rsLambda != nullptr) {
-            // `makeCallbackFunction` is called in two circumstances:
-            //
-            // 1. at startup, when initializing callback interface vtables.
-            // 2. when polling futures. This happens at least once per future that is
-            //    exposed to Javascript. We know that this is always the same function,
-            //    `uniffiFutureContinuationCallback` in `async-rust-calls.ts`.
-            //
-            // We can therefore return the callback function without making anything
-            // new if we've been initialized already.
-            return callback;
-        }
-        auto callbackFunction = value.asObject(rt).asFunction(rt);
-        auto callbackValue = std::make_shared<jsi::Value>(rt, callbackFunction);
-        rsLambda = [&rt, callInvoker, callbackValue](uint64_t rs_handle) {
-                // We immediately make a lambda which will do the work of transforming the
-                // arguments into JSI values and calling the callback.
-                uniffi_runtime::UniffiCallFunc jsLambda = [
-                    callInvoker,
-                    callbackValue
-                    , rs_handle](jsi::Runtime &rt) mutable {
-                    body(rt, callInvoker, callbackValue
-                        , rs_handle);
-                };
-                // We'll then call that lambda from the callInvoker which will
-                // look after calling it on the correct thread.
-                
-                callInvoker->invokeNonBlocking(rt, jsLambda);
-        };
-        return callback;
-    }
-
-    // This method is called from the destructor of NativePayjoin, which only happens
-    // when the jsi::Runtime is being destroyed.
-    static void cleanup() {
-        // The lambda holds a reference to the the Runtime, so when this is nulled out,
-        // then the pointer will no longer be left dangling.
-        rsLambda = nullptr;
-    }
-} // namespace uniffi::payjoin::st::vtablecallbackinterfacetransactionfinder::vtablecallbackinterfacetransactionfinder::free
 
 // Callback function: uniffi::payjoin::st::vtablecallbackinterfacejsonsendersessionpersister::vtablecallbackinterfacejsonsendersessionpersister::free::UniffiCallbackInterfaceFree
 //
@@ -8016,307 +7966,6 @@ template <> struct Bridging<UniffiVTableCallbackInterfaceProcessPsbt> {
 };
 
 } // namespace uniffi::payjoin
-    // Implementation of CallbackInterfaceClone for vtable field uniffi_clone in VTableCallbackInterfaceTransactionFinder
-
-
-// Callback function: uniffi::payjoin::cb::callbackinterfaceclone::vtablecallbackinterfacetransactionfinder::UniffiCallbackInterfaceClone
-//
-// We have the following constraints:
-// - we need to pass a function pointer to Rust.
-// - we need a jsi::Runtime and jsi::Function to call into JS.
-// - function pointers can't store state, so we can't use a lamda.
-//
-// For this, we store a lambda as a global, as `rsLambda`. The `callback` function calls
-// the lambda, which itself calls the `body` which then calls into JS.
-//
-// We then give the `callback` function pointer to Rust which will call the lambda sometime in the
-// future.
-namespace uniffi::payjoin::cb::callbackinterfaceclone::vtablecallbackinterfacetransactionfinder {
-    using namespace facebook;
-
-    // We need to store a lambda in a global so we can call it from
-    // a function pointer. The function pointer is passed to Rust.
-    static std::function<void(uint64_t, uint64_t*)> rsLambda = nullptr;
-
-    // This is the main body of the callback. It's called from the lambda,
-    // which itself is called from the callback function which is passed to Rust.
-    static void body(jsi::Runtime &rt,
-                     std::shared_ptr<uniffi_runtime::UniffiCallInvoker> callInvoker,
-                     std::shared_ptr<jsi::Value> callbackValue
-            ,uint64_t rs_handle
-            , uint64_t* uniffi_direct_return) {
-
-        // Convert the arguments from Rust, into jsi::Values.
-        // We'll use the Bridging class to do this…
-        auto js_handle = uniffi_jsi::Bridging<uint64_t>::toJs(rt, callInvoker, rs_handle);
-
-        // Now we are ready to call the callback.
-        // We are already on the JS thread, because this `body` function was
-        // invoked from the CallInvoker.
-        try {
-            // Getting the callback function
-            auto cb = callbackValue->asObject(rt).asFunction(rt);
-            auto uniffiResult = cb.call(rt, js_handle
-            );
-
-            
-
-            
-            // Write the direct return value back to the caller.
-            if (uniffi_direct_return != nullptr) {
-                *uniffi_direct_return = uniffi_jsi::Bridging<uint64_t>::fromJs(
-                    rt, callInvoker, uniffiResult
-                );
-            }
-        } catch (const jsi::JSError &error) {
-            std::cout << "Error in callback UniffiCallbackInterfaceClone: "
-                    << error.what() << std::endl;
-            throw error;
-        }
-    }
-
-    static uint64_t callback(uint64_t rs_handle) {
-        // If the runtime has shutdown, then there is no point in trying to
-        // call into Javascript. BUT how do we tell if the runtime has shutdown?
-        //
-        // Answer: the module destructor calls into callback `cleanup` method,
-        // which nulls out the rsLamda.
-        //
-        // If rsLamda is null, then there is no runtime to call into.
-        if (rsLambda == nullptr) {
-            // This only occurs when destructors are calling into Rust free/drop,
-            // which causes the JS callback to be dropped.
-            return 0;
-        }
-        uint64_t uniffi_result = 0;
-
-        // The runtime, the actual callback jsi::funtion, and the callInvoker
-        // are all in the lambda.
-        rsLambda(
-            rs_handle, 
-            &uniffi_result);
-        return uniffi_result;
-    }
-
-    [[maybe_unused]] static UniffiCallbackInterfaceClone
-    makeCallbackFunction( // uniffi::payjoin::cb::callbackinterfaceclone::vtablecallbackinterfacetransactionfinder
-                    jsi::Runtime &rt,
-                     std::shared_ptr<uniffi_runtime::UniffiCallInvoker> callInvoker,
-                     const jsi::Value &value) {
-        if (rsLambda != nullptr) {
-            // `makeCallbackFunction` is called in two circumstances:
-            //
-            // 1. at startup, when initializing callback interface vtables.
-            // 2. when polling futures. This happens at least once per future that is
-            //    exposed to Javascript. We know that this is always the same function,
-            //    `uniffiFutureContinuationCallback` in `async-rust-calls.ts`.
-            //
-            // We can therefore return the callback function without making anything
-            // new if we've been initialized already.
-            return callback;
-        }
-        auto callbackFunction = value.asObject(rt).asFunction(rt);
-        auto callbackValue = std::make_shared<jsi::Value>(rt, callbackFunction);
-        rsLambda = [&rt, callInvoker, callbackValue](uint64_t rs_handle, uint64_t* uniffi_direct_return) {
-                // We immediately make a lambda which will do the work of transforming the
-                // arguments into JSI values and calling the callback.
-                uniffi_runtime::UniffiCallFunc jsLambda = [
-                    callInvoker,
-                    callbackValue
-                    , rs_handle, uniffi_direct_return](jsi::Runtime &rt) mutable {
-                    body(rt, callInvoker, callbackValue
-                        , rs_handle, uniffi_direct_return);
-                };
-                // We'll then call that lambda from the callInvoker which will
-                // look after calling it on the correct thread.
-                callInvoker->invokeBlocking(rt, jsLambda);
-        };
-        return callback;
-    }
-
-    // This method is called from the destructor of NativePayjoin, which only happens
-    // when the jsi::Runtime is being destroyed.
-    static void cleanup() {
-        // The lambda holds a reference to the the Runtime, so when this is nulled out,
-        // then the pointer will no longer be left dangling.
-        rsLambda = nullptr;
-    }
-} // namespace uniffi::payjoin::cb::callbackinterfaceclone::vtablecallbackinterfacetransactionfinder
-    // Implementation of CallbackInterfaceTransactionFinderMethod0 for vtable field callback in VTableCallbackInterfaceTransactionFinder
-
-
-// Callback function: uniffi::payjoin::cb::callbackinterfacetransactionfindermethod0::vtablecallbackinterfacetransactionfinder::UniffiCallbackInterfaceTransactionFinderMethod0
-//
-// We have the following constraints:
-// - we need to pass a function pointer to Rust.
-// - we need a jsi::Runtime and jsi::Function to call into JS.
-// - function pointers can't store state, so we can't use a lamda.
-//
-// For this, we store a lambda as a global, as `rsLambda`. The `callback` function calls
-// the lambda, which itself calls the `body` which then calls into JS.
-//
-// We then give the `callback` function pointer to Rust which will call the lambda sometime in the
-// future.
-namespace uniffi::payjoin::cb::callbackinterfacetransactionfindermethod0::vtablecallbackinterfacetransactionfinder {
-    using namespace facebook;
-
-    // We need to store a lambda in a global so we can call it from
-    // a function pointer. The function pointer is passed to Rust.
-    static std::function<void(uint64_t, RustBuffer, RustBuffer *, RustCallStatus*)> rsLambda = nullptr;
-
-    // This is the main body of the callback. It's called from the lambda,
-    // which itself is called from the callback function which is passed to Rust.
-    static void body(jsi::Runtime &rt,
-                     std::shared_ptr<uniffi_runtime::UniffiCallInvoker> callInvoker,
-                     std::shared_ptr<jsi::Value> callbackValue
-            ,uint64_t rs_uniffiHandle
-            ,RustBuffer rs_txid
-            ,RustBuffer * rs_uniffiOutReturn, RustCallStatus* uniffi_call_status) {
-
-        // Convert the arguments from Rust, into jsi::Values.
-        // We'll use the Bridging class to do this…
-        auto js_uniffiHandle = uniffi_jsi::Bridging<uint64_t>::toJs(rt, callInvoker, rs_uniffiHandle);
-        auto js_txid = uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, rs_txid);
-
-        // Now we are ready to call the callback.
-        // We are already on the JS thread, because this `body` function was
-        // invoked from the CallInvoker.
-        try {
-            // Getting the callback function
-            auto cb = callbackValue->asObject(rt).asFunction(rt);
-            auto uniffiResult = cb.call(rt, js_uniffiHandle, js_txid
-            );
-
-            // Now copy the result back from JS into the RustCallStatus object.
-            uniffi::payjoin::Bridging<RustCallStatus>::copyFromJs(rt, callInvoker, uniffiResult, uniffi_call_status);
-
-            if (uniffi_call_status->code != UNIFFI_CALL_STATUS_OK) {
-                // The JS callback finished abnormally, so we cannot retrieve the return value.
-                return;
-            }
-
-            
-            // return type is RustBuffer(None)
-            // Finally, we need to copy the return value back into the Rust pointer.
-            *rs_uniffiOutReturn =
-                uniffi::payjoin::Bridging<
-                    ReferenceHolder<RustBuffer>
-                >::fromJs(
-                    rt, callInvoker, uniffiResult
-                );
-        } catch (const jsi::JSError &error) {
-            std::cout << "Error in callback UniffiCallbackInterfaceTransactionFinderMethod0: "
-                    << error.what() << std::endl;
-            throw error;
-        }
-    }
-
-    static void callback(uint64_t rs_uniffiHandle, RustBuffer rs_txid, RustBuffer * rs_uniffiOutReturn, RustCallStatus* uniffi_call_status) {
-        // If the runtime has shutdown, then there is no point in trying to
-        // call into Javascript. BUT how do we tell if the runtime has shutdown?
-        //
-        // Answer: the module destructor calls into callback `cleanup` method,
-        // which nulls out the rsLamda.
-        //
-        // If rsLamda is null, then there is no runtime to call into.
-        if (rsLambda == nullptr) {
-            // This only occurs when destructors are calling into Rust free/drop,
-            // which causes the JS callback to be dropped.
-            return;
-        }
-
-        // The runtime, the actual callback jsi::funtion, and the callInvoker
-        // are all in the lambda.
-        rsLambda(
-            rs_uniffiHandle, 
-            rs_txid, 
-            rs_uniffiOutReturn, uniffi_call_status);
-    }
-
-    [[maybe_unused]] static UniffiCallbackInterfaceTransactionFinderMethod0
-    makeCallbackFunction( // uniffi::payjoin::cb::callbackinterfacetransactionfindermethod0::vtablecallbackinterfacetransactionfinder
-                    jsi::Runtime &rt,
-                     std::shared_ptr<uniffi_runtime::UniffiCallInvoker> callInvoker,
-                     const jsi::Value &value) {
-        if (rsLambda != nullptr) {
-            // `makeCallbackFunction` is called in two circumstances:
-            //
-            // 1. at startup, when initializing callback interface vtables.
-            // 2. when polling futures. This happens at least once per future that is
-            //    exposed to Javascript. We know that this is always the same function,
-            //    `uniffiFutureContinuationCallback` in `async-rust-calls.ts`.
-            //
-            // We can therefore return the callback function without making anything
-            // new if we've been initialized already.
-            return callback;
-        }
-        auto callbackFunction = value.asObject(rt).asFunction(rt);
-        auto callbackValue = std::make_shared<jsi::Value>(rt, callbackFunction);
-        rsLambda = [&rt, callInvoker, callbackValue](uint64_t rs_uniffiHandle, RustBuffer rs_txid, RustBuffer * rs_uniffiOutReturn, RustCallStatus* uniffi_call_status) {
-                // We immediately make a lambda which will do the work of transforming the
-                // arguments into JSI values and calling the callback.
-                uniffi_runtime::UniffiCallFunc jsLambda = [
-                    callInvoker,
-                    callbackValue
-                    , rs_uniffiHandle
-                    , rs_txid
-                    , rs_uniffiOutReturn, uniffi_call_status](jsi::Runtime &rt) mutable {
-                    body(rt, callInvoker, callbackValue
-                        , rs_uniffiHandle
-                        , rs_txid
-                        , rs_uniffiOutReturn, uniffi_call_status);
-                };
-                // We'll then call that lambda from the callInvoker which will
-                // look after calling it on the correct thread.
-                callInvoker->invokeBlocking(rt, jsLambda);
-        };
-        return callback;
-    }
-
-    // This method is called from the destructor of NativePayjoin, which only happens
-    // when the jsi::Runtime is being destroyed.
-    static void cleanup() {
-        // The lambda holds a reference to the the Runtime, so when this is nulled out,
-        // then the pointer will no longer be left dangling.
-        rsLambda = nullptr;
-    }
-} // namespace uniffi::payjoin::cb::callbackinterfacetransactionfindermethod0::vtablecallbackinterfacetransactionfinder
-namespace uniffi::payjoin {
-using namespace facebook;
-using CallInvoker = uniffi_runtime::UniffiCallInvoker;
-
-template <> struct Bridging<UniffiVTableCallbackInterfaceTransactionFinder> {
-  static UniffiVTableCallbackInterfaceTransactionFinder fromJs(jsi::Runtime &rt,
-    std::shared_ptr<CallInvoker> callInvoker,
-    const jsi::Value &jsValue
-  ) {
-    // Check if the input is an object
-    if (!jsValue.isObject()) {
-      throw jsi::JSError(rt, "Expected an object for UniffiVTableCallbackInterfaceTransactionFinder");
-    }
-
-    // Get the object from the jsi::Value
-    auto jsObject = jsValue.getObject(rt);
-
-    // Create the vtable struct
-    UniffiVTableCallbackInterfaceTransactionFinder rsObject;
-
-    // Create the vtable from the js callbacks.
-    rsObject.uniffi_free = uniffi::payjoin::st::vtablecallbackinterfacetransactionfinder::vtablecallbackinterfacetransactionfinder::free::makeCallbackFunction(
-          rt, callInvoker, jsObject.getProperty(rt, "uniffi_free")
-        );
-    rsObject.uniffi_clone = uniffi::payjoin::cb::callbackinterfaceclone::vtablecallbackinterfacetransactionfinder::makeCallbackFunction(
-          rt, callInvoker, jsObject.getProperty(rt, "uniffi_clone")
-        );
-    rsObject.callback = uniffi::payjoin::cb::callbackinterfacetransactionfindermethod0::vtablecallbackinterfacetransactionfinder::makeCallbackFunction(
-          rt, callInvoker, jsObject.getProperty(rt, "callback")
-        );
-
-    return rsObject;
-  }
-};
-
-} // namespace uniffi::payjoin
     // Implementation of CallbackInterfaceClone for vtable field uniffi_clone in VTableCallbackInterfaceJsonSenderSessionPersister
 
 
@@ -9758,6 +9407,38 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_fn_method_canceltransition_save_async(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_fn_clone_closetransition"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_clone_closetransition"),
+        1,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_clone_closetransition(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_fn_free_closetransition"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_free_closetransition"),
+        1,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_free_closetransition(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_closetransition_save"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_closetransition_save"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_closetransition_save(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_closetransition_save_async"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_closetransition_save_async"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_closetransition_save_async(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_fn_clone_hasreplyableerror"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_clone_hasreplyableerror"),
@@ -10358,6 +10039,22 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_check_inputs_not_owned(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_classify_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_classify_tx"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_close_session"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_close_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_extract_tx_to_schedule_broadcast"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_extract_tx_to_schedule_broadcast"),
@@ -10372,14 +10069,6 @@ NativePayjoin::NativePayjoin(
         1,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_inputs_owned_checklist(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_proposal_txid_is_stable"),
-        1,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_proposal_txid_is_stable(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_fn_clone_maybeinputsownedtransition"] = jsi::Function::createFromHostFunction(
@@ -10454,20 +10143,28 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_fn_method_maybeinputsseen_check_no_inputs_seen_before(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseen_classify_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseen_classify_tx"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_maybeinputsseen_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseen_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseen_close_session"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_maybeinputsseen_close_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseen_inputs_seen_checklist"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseen_inputs_seen_checklist"),
         1,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_payjoin_ffi_fn_method_maybeinputsseen_inputs_seen_checklist(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseen_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseen_proposal_txid_is_stable"),
-        1,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_method_maybeinputsseen_proposal_txid_is_stable(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_fn_clone_maybeinputsseentransition"] = jsi::Function::createFromHostFunction(
@@ -10526,52 +10223,20 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_fn_method_monitor_cancel(rt, thisVal, args, count);
         }
     );
-    props["ubrn_uniffi_payjoin_ffi_fn_method_monitor_check_for_transaction"] = jsi::Function::createFromHostFunction(
+    props["ubrn_uniffi_payjoin_ffi_fn_method_monitor_classify_tx"] = jsi::Function::createFromHostFunction(
         rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_monitor_check_for_transaction"),
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_monitor_classify_tx"),
         2,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_method_monitor_check_for_transaction(rt, thisVal, args, count);
+            return this->cpp_uniffi_payjoin_ffi_fn_method_monitor_classify_tx(rt, thisVal, args, count);
         }
     );
-    props["ubrn_uniffi_payjoin_ffi_fn_method_monitor_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
+    props["ubrn_uniffi_payjoin_ffi_fn_method_monitor_close_session"] = jsi::Function::createFromHostFunction(
         rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_monitor_proposal_txid_is_stable"),
-        1,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_method_monitor_proposal_txid_is_stable(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_fn_clone_monitortransition"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_clone_monitortransition"),
-        1,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_clone_monitortransition(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_fn_free_monitortransition"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_free_monitortransition"),
-        1,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_free_monitortransition(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_fn_method_monitortransition_save"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_monitortransition_save"),
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_monitor_close_session"),
         2,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_method_monitortransition_save(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_fn_method_monitortransition_save_async"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_monitortransition_save_async"),
-        2,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_method_monitortransition_save_async(rt, thisVal, args, count);
+            return this->cpp_uniffi_payjoin_ffi_fn_method_monitor_close_session(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_fn_clone_outputownedchecklistitem"] = jsi::Function::createFromHostFunction(
@@ -10638,6 +10303,22 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_fn_method_outputsunknown_cancel(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_outputsunknown_classify_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_outputsunknown_classify_tx"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_outputsunknown_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_outputsunknown_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_outputsunknown_close_session"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_outputsunknown_close_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_fn_method_outputsunknown_identify_receiver_outputs"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_outputsunknown_identify_receiver_outputs"),
@@ -10652,14 +10333,6 @@ NativePayjoin::NativePayjoin(
         1,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_payjoin_ffi_fn_method_outputsunknown_outputs_owned_checklist(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_fn_method_outputsunknown_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_outputsunknown_proposal_txid_is_stable"),
-        1,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_method_outputsunknown_proposal_txid_is_stable(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_fn_clone_outputsunknowntransition"] = jsi::Function::createFromHostFunction(
@@ -10718,6 +10391,22 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_fn_method_payjoinproposal_cancel(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_classify_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_classify_tx"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_payjoinproposal_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_close_session"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_payjoinproposal_close_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_create_post_request"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_create_post_request"),
@@ -10732,14 +10421,6 @@ NativePayjoin::NativePayjoin(
         3,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_payjoin_ffi_fn_method_payjoinproposal_process_response(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_proposal_txid_is_stable"),
-        1,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_method_payjoinproposal_proposal_txid_is_stable(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_psbt"] = jsi::Function::createFromHostFunction(
@@ -10870,6 +10551,22 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_fn_method_provisionalproposal_cancel(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_classify_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_classify_tx"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_provisionalproposal_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_close_session"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_provisionalproposal_close_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_finalize_proposal"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_finalize_proposal"),
@@ -10884,14 +10581,6 @@ NativePayjoin::NativePayjoin(
         2,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_payjoin_ffi_fn_method_provisionalproposal_finalize_signed_proposal(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_proposal_txid_is_stable"),
-        1,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_method_provisionalproposal_proposal_txid_is_stable(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_psbt_to_sign"] = jsi::Function::createFromHostFunction(
@@ -11158,36 +10847,28 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_fn_method_replayresult_state(rt, thisVal, args, count);
         }
     );
-    props["ubrn_uniffi_payjoin_ffi_fn_clone_transactionfinder"] = jsi::Function::createFromHostFunction(
+    props["ubrn_uniffi_payjoin_ffi_fn_clone_resolution"] = jsi::Function::createFromHostFunction(
         rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_clone_transactionfinder"),
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_clone_resolution"),
         1,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_clone_transactionfinder(rt, thisVal, args, count);
+            return this->cpp_uniffi_payjoin_ffi_fn_clone_resolution(rt, thisVal, args, count);
         }
     );
-    props["ubrn_uniffi_payjoin_ffi_fn_free_transactionfinder"] = jsi::Function::createFromHostFunction(
+    props["ubrn_uniffi_payjoin_ffi_fn_free_resolution"] = jsi::Function::createFromHostFunction(
         rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_free_transactionfinder"),
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_free_resolution"),
         1,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_free_transactionfinder(rt, thisVal, args, count);
+            return this->cpp_uniffi_payjoin_ffi_fn_free_resolution(rt, thisVal, args, count);
         }
     );
-    props["ubrn_uniffi_payjoin_ffi_fn_init_callback_vtable_transactionfinder"] = jsi::Function::createFromHostFunction(
+    props["ubrn_uniffi_payjoin_ffi_fn_method_resolution_resolved_by"] = jsi::Function::createFromHostFunction(
         rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_init_callback_vtable_transactionfinder"),
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_resolution_resolved_by"),
         1,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_init_callback_vtable_transactionfinder(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_fn_method_transactionfinder_callback"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_transactionfinder_callback"),
-        2,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_method_transactionfinder_callback(rt, thisVal, args, count);
+            return this->cpp_uniffi_payjoin_ffi_fn_method_resolution_resolved_by(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_fn_clone_uncheckedoriginalpayload"] = jsi::Function::createFromHostFunction(
@@ -11310,12 +10991,20 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_fn_method_wantsfeerange_cancel(rt, thisVal, args, count);
         }
     );
-    props["ubrn_uniffi_payjoin_ffi_fn_method_wantsfeerange_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
+    props["ubrn_uniffi_payjoin_ffi_fn_method_wantsfeerange_classify_tx"] = jsi::Function::createFromHostFunction(
         rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_wantsfeerange_proposal_txid_is_stable"),
-        1,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_wantsfeerange_classify_tx"),
+        2,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_method_wantsfeerange_proposal_txid_is_stable(rt, thisVal, args, count);
+            return this->cpp_uniffi_payjoin_ffi_fn_method_wantsfeerange_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_wantsfeerange_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_wantsfeerange_close_session"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_wantsfeerange_close_session(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_fn_clone_wantsfeerangetransition"] = jsi::Function::createFromHostFunction(
@@ -11374,6 +11063,22 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_fn_method_wantsinputs_cancel(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_classify_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_classify_tx"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_wantsinputs_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_close_session"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_wantsinputs_close_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_commit_inputs"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_commit_inputs"),
@@ -11388,14 +11093,6 @@ NativePayjoin::NativePayjoin(
         2,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_payjoin_ffi_fn_method_wantsinputs_contribute_inputs(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_proposal_txid_is_stable"),
-        1,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_method_wantsinputs_proposal_txid_is_stable(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_try_preserving_privacy"] = jsi::Function::createFromHostFunction(
@@ -11462,6 +11159,22 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_fn_method_wantsoutputs_cancel(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_classify_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_classify_tx"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_wantsoutputs_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_close_session"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_method_wantsoutputs_close_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_commit_outputs"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_commit_outputs"),
@@ -11476,14 +11189,6 @@ NativePayjoin::NativePayjoin(
         1,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_payjoin_ffi_fn_method_wantsoutputs_output_substitution(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_proposal_txid_is_stable"),
-        1,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_fn_method_wantsoutputs_proposal_txid_is_stable(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_replace_receiver_outputs"] = jsi::Function::createFromHostFunction(
@@ -13118,6 +12823,22 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_fn_func_receiver_manual_finalize(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_fn_func_classify_receiver_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_func_classify_receiver_tx"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_func_classify_receiver_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_fn_func_close_receiver_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_func_close_receiver_session"),
+        2,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_fn_func_close_receiver_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_fn_func_replay_receiver_event_log"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_fn_func_replay_receiver_event_log"),
@@ -13566,6 +13287,22 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_checksum_func_receiver_manual_finalize(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_checksum_func_classify_receiver_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_func_classify_receiver_tx"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_func_classify_receiver_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_checksum_func_close_receiver_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_func_close_receiver_session"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_func_close_receiver_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_checksum_func_replay_receiver_event_log"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_func_replay_receiver_event_log"),
@@ -13636,6 +13373,22 @@ NativePayjoin::NativePayjoin(
         0,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_payjoin_ffi_checksum_method_canceltransition_save_async(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_closetransition_save"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_closetransition_save"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_closetransition_save(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_closetransition_save_async"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_closetransition_save_async"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_closetransition_save_async(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_hasreplyableerror_cancel"] = jsi::Function::createFromHostFunction(
@@ -13878,6 +13631,22 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_check_inputs_not_owned(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_classify_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_classify_tx"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_close_session"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_close_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_extract_tx_to_schedule_broadcast"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_extract_tx_to_schedule_broadcast"),
@@ -13892,14 +13661,6 @@ NativePayjoin::NativePayjoin(
         0,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_inputs_owned_checklist(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_proposal_txid_is_stable"),
-        0,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_proposal_txid_is_stable(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsownedtransition_save"] = jsi::Function::createFromHostFunction(
@@ -13942,20 +13703,28 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_check_no_inputs_seen_before(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_classify_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_classify_tx"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_close_session"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_close_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_inputs_seen_checklist"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_inputs_seen_checklist"),
         0,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_inputs_seen_checklist(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_proposal_txid_is_stable"),
-        0,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_proposal_txid_is_stable(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseentransition_save"] = jsi::Function::createFromHostFunction(
@@ -13982,36 +13751,20 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_checksum_method_monitor_cancel(rt, thisVal, args, count);
         }
     );
-    props["ubrn_uniffi_payjoin_ffi_checksum_method_monitor_check_for_transaction"] = jsi::Function::createFromHostFunction(
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_monitor_classify_tx"] = jsi::Function::createFromHostFunction(
         rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_monitor_check_for_transaction"),
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_monitor_classify_tx"),
         0,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_checksum_method_monitor_check_for_transaction(rt, thisVal, args, count);
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_monitor_classify_tx(rt, thisVal, args, count);
         }
     );
-    props["ubrn_uniffi_payjoin_ffi_checksum_method_monitor_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_monitor_close_session"] = jsi::Function::createFromHostFunction(
         rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_monitor_proposal_txid_is_stable"),
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_monitor_close_session"),
         0,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_checksum_method_monitor_proposal_txid_is_stable(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_checksum_method_monitortransition_save"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_monitortransition_save"),
-        0,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_checksum_method_monitortransition_save(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_checksum_method_monitortransition_save_async"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_monitortransition_save_async"),
-        0,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_checksum_method_monitortransition_save_async(rt, thisVal, args, count);
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_monitor_close_session(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_outputownedchecklistitem_mark"] = jsi::Function::createFromHostFunction(
@@ -14046,6 +13799,22 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_checksum_method_outputsunknown_cancel(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_classify_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_classify_tx"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_outputsunknown_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_close_session"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_outputsunknown_close_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_identify_receiver_outputs"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_identify_receiver_outputs"),
@@ -14060,14 +13829,6 @@ NativePayjoin::NativePayjoin(
         0,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_payjoin_ffi_checksum_method_outputsunknown_outputs_owned_checklist(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_proposal_txid_is_stable"),
-        0,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_checksum_method_outputsunknown_proposal_txid_is_stable(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknowntransition_save"] = jsi::Function::createFromHostFunction(
@@ -14094,6 +13855,22 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_checksum_method_payjoinproposal_cancel(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_classify_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_classify_tx"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_payjoinproposal_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_close_session"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_payjoinproposal_close_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_create_post_request"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_create_post_request"),
@@ -14108,14 +13885,6 @@ NativePayjoin::NativePayjoin(
         0,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_payjoin_ffi_checksum_method_payjoinproposal_process_response(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_proposal_txid_is_stable"),
-        0,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_checksum_method_payjoinproposal_proposal_txid_is_stable(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_psbt"] = jsi::Function::createFromHostFunction(
@@ -14174,6 +13943,22 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_checksum_method_provisionalproposal_cancel(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_classify_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_classify_tx"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_provisionalproposal_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_close_session"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_provisionalproposal_close_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_finalize_proposal"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_finalize_proposal"),
@@ -14188,14 +13973,6 @@ NativePayjoin::NativePayjoin(
         0,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_payjoin_ffi_checksum_method_provisionalproposal_finalize_signed_proposal(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_proposal_txid_is_stable"),
-        0,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_checksum_method_provisionalproposal_proposal_txid_is_stable(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_psbt_to_sign"] = jsi::Function::createFromHostFunction(
@@ -14318,12 +14095,12 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_checksum_method_replayresult_state(rt, thisVal, args, count);
         }
     );
-    props["ubrn_uniffi_payjoin_ffi_checksum_method_transactionfinder_callback"] = jsi::Function::createFromHostFunction(
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_resolution_resolved_by"] = jsi::Function::createFromHostFunction(
         rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_transactionfinder_callback"),
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_resolution_resolved_by"),
         0,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_checksum_method_transactionfinder_callback(rt, thisVal, args, count);
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_resolution_resolved_by(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_uncheckedoriginalpayload_apply_broadcast_suitability"] = jsi::Function::createFromHostFunction(
@@ -14398,12 +14175,20 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_checksum_method_wantsfeerange_cancel(rt, thisVal, args, count);
         }
     );
-    props["ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_classify_tx"] = jsi::Function::createFromHostFunction(
         rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_proposal_txid_is_stable"),
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_classify_tx"),
         0,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_checksum_method_wantsfeerange_proposal_txid_is_stable(rt, thisVal, args, count);
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_wantsfeerange_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_close_session"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_wantsfeerange_close_session(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerangetransition_save"] = jsi::Function::createFromHostFunction(
@@ -14430,6 +14215,22 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_checksum_method_wantsinputs_cancel(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_classify_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_classify_tx"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_wantsinputs_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_close_session"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_wantsinputs_close_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_commit_inputs"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_commit_inputs"),
@@ -14444,14 +14245,6 @@ NativePayjoin::NativePayjoin(
         0,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_payjoin_ffi_checksum_method_wantsinputs_contribute_inputs(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_proposal_txid_is_stable"),
-        0,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_checksum_method_wantsinputs_proposal_txid_is_stable(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_try_preserving_privacy"] = jsi::Function::createFromHostFunction(
@@ -14486,6 +14279,22 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_payjoin_ffi_checksum_method_wantsoutputs_cancel(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_classify_tx"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_classify_tx"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_wantsoutputs_classify_tx(rt, thisVal, args, count);
+        }
+    );
+    props["ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_close_session"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_close_session"),
+        0,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_payjoin_ffi_checksum_method_wantsoutputs_close_session(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_commit_outputs"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_commit_outputs"),
@@ -14500,14 +14309,6 @@ NativePayjoin::NativePayjoin(
         0,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
             return this->cpp_uniffi_payjoin_ffi_checksum_method_wantsoutputs_output_substitution(rt, thisVal, args, count);
-        }
-    );
-    props["ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_proposal_txid_is_stable"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_proposal_txid_is_stable"),
-        0,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_payjoin_ffi_checksum_method_wantsoutputs_proposal_txid_is_stable(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_replace_receiver_outputs"] = jsi::Function::createFromHostFunction(
@@ -15174,6 +14975,14 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_internal_fn_method_canceltransition_ffi__bless_pointer(rt, thisVal, args, count);
         }
     );
+    props["ubrn_uniffi_internal_fn_method_closetransition_ffi__bless_pointer"] = jsi::Function::createFromHostFunction(
+        rt,
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_internal_fn_method_closetransition_ffi__bless_pointer"),
+        1,
+        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
+            return this->cpp_uniffi_internal_fn_method_closetransition_ffi__bless_pointer(rt, thisVal, args, count);
+        }
+    );
     props["ubrn_uniffi_internal_fn_method_hasreplyableerror_ffi__bless_pointer"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_internal_fn_method_hasreplyableerror_ffi__bless_pointer"),
@@ -15342,14 +15151,6 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_internal_fn_method_monitor_ffi__bless_pointer(rt, thisVal, args, count);
         }
     );
-    props["ubrn_uniffi_internal_fn_method_monitortransition_ffi__bless_pointer"] = jsi::Function::createFromHostFunction(
-        rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_internal_fn_method_monitortransition_ffi__bless_pointer"),
-        1,
-        [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_internal_fn_method_monitortransition_ffi__bless_pointer(rt, thisVal, args, count);
-        }
-    );
     props["ubrn_uniffi_internal_fn_method_outputownedchecklistitem_ffi__bless_pointer"] = jsi::Function::createFromHostFunction(
         rt,
         jsi::PropNameID::forAscii(rt, "ubrn_uniffi_internal_fn_method_outputownedchecklistitem_ffi__bless_pointer"),
@@ -15478,12 +15279,12 @@ NativePayjoin::NativePayjoin(
             return this->cpp_uniffi_internal_fn_method_replayresult_ffi__bless_pointer(rt, thisVal, args, count);
         }
     );
-    props["ubrn_uniffi_internal_fn_method_transactionfinder_ffi__bless_pointer"] = jsi::Function::createFromHostFunction(
+    props["ubrn_uniffi_internal_fn_method_resolution_ffi__bless_pointer"] = jsi::Function::createFromHostFunction(
         rt,
-        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_internal_fn_method_transactionfinder_ffi__bless_pointer"),
+        jsi::PropNameID::forAscii(rt, "ubrn_uniffi_internal_fn_method_resolution_ffi__bless_pointer"),
         1,
         [this](jsi::Runtime &rt, const jsi::Value &thisVal, const jsi::Value *args, size_t count) -> jsi::Value {
-            return this->cpp_uniffi_internal_fn_method_transactionfinder_ffi__bless_pointer(rt, thisVal, args, count);
+            return this->cpp_uniffi_internal_fn_method_resolution_ffi__bless_pointer(rt, thisVal, args, count);
         }
     );
     props["ubrn_uniffi_internal_fn_method_uncheckedoriginalpayload_ffi__bless_pointer"] = jsi::Function::createFromHostFunction(
@@ -16021,7 +15822,7 @@ uniffi::payjoin::cb::rustfuturecontinuationcallback::cleanup();
     // Cleanup for callback function ForeignFutureDroppedCallback
 uniffi::payjoin::cb::foreignfuturedroppedcallback::cleanup();
     // Cleanup for "free" callback function CallbackInterfaceFree
-uniffi::payjoin::st::vtablecallbackinterfacecanbroadcast::vtablecallbackinterfacecanbroadcast::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfaceisinputowned::vtablecallbackinterfaceisinputowned::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfaceisoutputknown::vtablecallbackinterfaceisoutputknown::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfaceisscriptowned::vtablecallbackinterfaceisscriptowned::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfacejsonreceiversessionpersister::vtablecallbackinterfacejsonreceiversessionpersister::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfacejsonreceiversessionpersisterasync::vtablecallbackinterfacejsonreceiversessionpersisterasync::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfaceprocesspsbt::vtablecallbackinterfaceprocesspsbt::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfacetransactionfinder::vtablecallbackinterfacetransactionfinder::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfacejsonsendersessionpersister::vtablecallbackinterfacejsonsendersessionpersister::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfacejsonsendersessionpersisterasync::vtablecallbackinterfacejsonsendersessionpersisterasync::free::cleanup();
+uniffi::payjoin::st::vtablecallbackinterfacecanbroadcast::vtablecallbackinterfacecanbroadcast::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfaceisinputowned::vtablecallbackinterfaceisinputowned::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfaceisoutputknown::vtablecallbackinterfaceisoutputknown::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfaceisscriptowned::vtablecallbackinterfaceisscriptowned::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfacejsonreceiversessionpersister::vtablecallbackinterfacejsonreceiversessionpersister::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfacejsonreceiversessionpersisterasync::vtablecallbackinterfacejsonreceiversessionpersisterasync::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfaceprocesspsbt::vtablecallbackinterfaceprocesspsbt::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfacejsonsendersessionpersister::vtablecallbackinterfacejsonsendersessionpersister::free::cleanup();uniffi::payjoin::st::vtablecallbackinterfacejsonsendersessionpersisterasync::vtablecallbackinterfacejsonsendersessionpersisterasync::free::cleanup();
 uniffi::payjoin::cb::callbackinterfaceclone::vtablecallbackinterfacecanbroadcast::cleanup();
 uniffi::payjoin::cb::callbackinterfacecanbroadcastmethod0::vtablecallbackinterfacecanbroadcast::cleanup();
 uniffi::payjoin::cb::callbackinterfaceclone::vtablecallbackinterfaceisinputowned::cleanup();
@@ -16040,8 +15841,6 @@ uniffi::payjoin::cb::callbackinterfacejsonreceiversessionpersisterasyncmethod1::
 uniffi::payjoin::cb::callbackinterfacejsonreceiversessionpersisterasyncmethod2::vtablecallbackinterfacejsonreceiversessionpersisterasync::cleanup();
 uniffi::payjoin::cb::callbackinterfaceclone::vtablecallbackinterfaceprocesspsbt::cleanup();
 uniffi::payjoin::cb::callbackinterfaceprocesspsbtmethod0::vtablecallbackinterfaceprocesspsbt::cleanup();
-uniffi::payjoin::cb::callbackinterfaceclone::vtablecallbackinterfacetransactionfinder::cleanup();
-uniffi::payjoin::cb::callbackinterfacetransactionfindermethod0::vtablecallbackinterfacetransactionfinder::cleanup();
 uniffi::payjoin::cb::callbackinterfaceclone::vtablecallbackinterfacejsonsendersessionpersister::cleanup();
 uniffi::payjoin::cb::callbackinterfacejsonsendersessionpersistermethod0::vtablecallbackinterfacejsonsendersessionpersister::cleanup();
 uniffi::payjoin::cb::callbackinterfacejsonsendersessionpersistermethod1::vtablecallbackinterfacejsonsendersessionpersister::cleanup();
@@ -16135,6 +15934,15 @@ jsi::Value NativePayjoin::cpp_uniffi_internal_fn_func_ffi__read_string_from_buff
     auto static destructor = [](uint64_t p) {
         RustCallStatus status = {0};
         uniffi_payjoin_ffi_fn_free_canceltransition(p, &status);
+    };
+    auto ptrObj = std::make_shared<uniffi_jsi::DestructibleObject>(pointer, destructor);
+    auto obj = jsi::Object::createFromHostObject(rt, ptrObj);
+    return jsi::Value(rt, obj);
+}jsi::Value NativePayjoin::cpp_uniffi_internal_fn_method_closetransition_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+    auto pointer = uniffi_jsi::Bridging<uint64_t>::fromJs(rt, callInvoker, args[0]);
+    auto static destructor = [](uint64_t p) {
+        RustCallStatus status = {0};
+        uniffi_payjoin_ffi_fn_free_closetransition(p, &status);
     };
     auto ptrObj = std::make_shared<uniffi_jsi::DestructibleObject>(pointer, destructor);
     auto obj = jsi::Object::createFromHostObject(rt, ptrObj);
@@ -16328,15 +16136,6 @@ jsi::Value NativePayjoin::cpp_uniffi_internal_fn_func_ffi__read_string_from_buff
     auto ptrObj = std::make_shared<uniffi_jsi::DestructibleObject>(pointer, destructor);
     auto obj = jsi::Object::createFromHostObject(rt, ptrObj);
     return jsi::Value(rt, obj);
-}jsi::Value NativePayjoin::cpp_uniffi_internal_fn_method_monitortransition_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-    auto pointer = uniffi_jsi::Bridging<uint64_t>::fromJs(rt, callInvoker, args[0]);
-    auto static destructor = [](uint64_t p) {
-        RustCallStatus status = {0};
-        uniffi_payjoin_ffi_fn_free_monitortransition(p, &status);
-    };
-    auto ptrObj = std::make_shared<uniffi_jsi::DestructibleObject>(pointer, destructor);
-    auto obj = jsi::Object::createFromHostObject(rt, ptrObj);
-    return jsi::Value(rt, obj);
 }jsi::Value NativePayjoin::cpp_uniffi_internal_fn_method_outputownedchecklistitem_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
     auto pointer = uniffi_jsi::Bridging<uint64_t>::fromJs(rt, callInvoker, args[0]);
     auto static destructor = [](uint64_t p) {
@@ -16481,11 +16280,11 @@ jsi::Value NativePayjoin::cpp_uniffi_internal_fn_func_ffi__read_string_from_buff
     auto ptrObj = std::make_shared<uniffi_jsi::DestructibleObject>(pointer, destructor);
     auto obj = jsi::Object::createFromHostObject(rt, ptrObj);
     return jsi::Value(rt, obj);
-}jsi::Value NativePayjoin::cpp_uniffi_internal_fn_method_transactionfinder_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+}jsi::Value NativePayjoin::cpp_uniffi_internal_fn_method_resolution_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
     auto pointer = uniffi_jsi::Bridging<uint64_t>::fromJs(rt, callInvoker, args[0]);
     auto static destructor = [](uint64_t p) {
         RustCallStatus status = {0};
-        uniffi_payjoin_ffi_fn_free_transactionfinder(p, &status);
+        uniffi_payjoin_ffi_fn_free_resolution(p, &status);
     };
     auto ptrObj = std::make_shared<uniffi_jsi::DestructibleObject>(pointer, destructor);
     auto obj = jsi::Object::createFromHostObject(rt, ptrObj);
@@ -17229,6 +17028,43 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_canceltransition_save
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_canceltransition_save_async(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_payjoin_ffi_fn_method_canceltransition_save_async(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1])
+        );
+
+        
+        return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_clone_closetransition(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_clone_closetransition(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_free_closetransition(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        uniffi_payjoin_ffi_fn_free_closetransition(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return jsi::Value::undefined();
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_closetransition_save(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        uniffi_payjoin_ffi_fn_method_closetransition_save(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return jsi::Value::undefined();
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_closetransition_save_async(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_fn_method_closetransition_save_async(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1])
         );
 
         
@@ -18001,6 +17837,26 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_chec
         
         return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
 }
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_method_maybeinputsowned_classify_tx(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi::payjoin::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_method_maybeinputsowned_close_session(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_extract_tx_to_schedule_broadcast(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
         auto value = uniffi_payjoin_ffi_fn_method_maybeinputsowned_extract_tx_to_schedule_broadcast(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
@@ -18020,16 +17876,6 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_inpu
 
         
         return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        auto value = uniffi_payjoin_ffi_fn_method_maybeinputsowned_proposal_txid_is_stable(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
-            &status
-        );
-        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
-
-        
-        return uniffi_jsi::Bridging<int8_t>::toJs(rt, callInvoker, value);
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_clone_maybeinputsownedtransition(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
@@ -18118,6 +17964,26 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_maybeinputsseen_check
         
         return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
 }
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_maybeinputsseen_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_method_maybeinputsseen_classify_tx(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi::payjoin::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_maybeinputsseen_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_method_maybeinputsseen_close_session(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_maybeinputsseen_inputs_seen_checklist(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
         auto value = uniffi_payjoin_ffi_fn_method_maybeinputsseen_inputs_seen_checklist(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
@@ -18127,16 +17993,6 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_maybeinputsseen_input
 
         
         return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_maybeinputsseen_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        auto value = uniffi_payjoin_ffi_fn_method_maybeinputsseen_proposal_txid_is_stable(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
-            &status
-        );
-        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
-
-        
-        return uniffi_jsi::Bridging<int8_t>::toJs(rt, callInvoker, value);
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_clone_maybeinputsseentransition(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
@@ -18205,59 +18061,22 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_monitor_cancel(jsi::R
         
         return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
 }
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_monitor_check_for_transaction(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_monitor_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        auto value = uniffi_payjoin_ffi_fn_method_monitor_check_for_transaction(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1]), 
+        auto value = uniffi_payjoin_ffi_fn_method_monitor_classify_tx(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi::payjoin::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[1]), 
             &status
         );
         uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
 
         
-        return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
+        return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
 }
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_monitor_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_monitor_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        auto value = uniffi_payjoin_ffi_fn_method_monitor_proposal_txid_is_stable(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
+        auto value = uniffi_payjoin_ffi_fn_method_monitor_close_session(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1]), 
             &status
         );
         uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
-
-        
-        return uniffi_jsi::Bridging<int8_t>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_clone_monitortransition(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        auto value = uniffi_payjoin_ffi_fn_clone_monitortransition(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
-            &status
-        );
-        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
-
-        
-        return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_free_monitortransition(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        uniffi_payjoin_ffi_fn_free_monitortransition(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
-            &status
-        );
-        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
-
-        
-        return jsi::Value::undefined();
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_monitortransition_save(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        uniffi_payjoin_ffi_fn_method_monitortransition_save(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1]), 
-            &status
-        );
-        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
-
-        
-        return jsi::Value::undefined();
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_monitortransition_save_async(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        auto value = uniffi_payjoin_ffi_fn_method_monitortransition_save_async(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1])
-        );
 
         
         return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
@@ -18342,6 +18161,26 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_outputsunknown_cancel
         
         return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
 }
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_outputsunknown_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_method_outputsunknown_classify_tx(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi::payjoin::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_outputsunknown_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_method_outputsunknown_close_session(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_outputsunknown_identify_receiver_outputs(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
         auto value = uniffi_payjoin_ffi_fn_method_outputsunknown_identify_receiver_outputs(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1]), 
@@ -18361,16 +18200,6 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_outputsunknown_output
 
         
         return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_outputsunknown_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        auto value = uniffi_payjoin_ffi_fn_method_outputsunknown_proposal_txid_is_stable(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
-            &status
-        );
-        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
-
-        
-        return uniffi_jsi::Bridging<int8_t>::toJs(rt, callInvoker, value);
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_clone_outputsunknowntransition(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
@@ -18439,6 +18268,26 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_payjoinproposal_cance
         
         return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
 }
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_payjoinproposal_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_method_payjoinproposal_classify_tx(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi::payjoin::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_payjoinproposal_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_method_payjoinproposal_close_session(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_payjoinproposal_create_post_request(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
         auto value = uniffi_payjoin_ffi_fn_method_payjoinproposal_create_post_request(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi::payjoin::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[1]), 
@@ -18458,16 +18307,6 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_payjoinproposal_proce
 
         
         return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_payjoinproposal_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        auto value = uniffi_payjoin_ffi_fn_method_payjoinproposal_proposal_txid_is_stable(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
-            &status
-        );
-        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
-
-        
-        return uniffi_jsi::Bridging<int8_t>::toJs(rt, callInvoker, value);
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_payjoinproposal_psbt(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
@@ -18630,6 +18469,26 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_provisionalproposal_c
         
         return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
 }
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_provisionalproposal_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_method_provisionalproposal_classify_tx(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi::payjoin::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_provisionalproposal_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_method_provisionalproposal_close_session(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_provisionalproposal_finalize_proposal(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
         auto value = uniffi_payjoin_ffi_fn_method_provisionalproposal_finalize_proposal(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1]), 
@@ -18649,16 +18508,6 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_provisionalproposal_f
 
         
         return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_provisionalproposal_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        auto value = uniffi_payjoin_ffi_fn_method_provisionalproposal_proposal_txid_is_stable(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
-            &status
-        );
-        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
-
-        
-        return uniffi_jsi::Bridging<int8_t>::toJs(rt, callInvoker, value);
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_provisionalproposal_psbt_to_sign(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
@@ -18987,9 +18836,9 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_replayresult_state(js
         
         return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
 }
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_clone_transactionfinder(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_clone_resolution(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        auto value = uniffi_payjoin_ffi_fn_clone_transactionfinder(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
+        auto value = uniffi_payjoin_ffi_fn_clone_resolution(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
             &status
         );
         uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
@@ -18997,9 +18846,9 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_clone_transactionfinder(jsi:
         
         return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
 }
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_free_transactionfinder(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_free_resolution(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        uniffi_payjoin_ffi_fn_free_transactionfinder(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
+        uniffi_payjoin_ffi_fn_free_resolution(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
             &status
         );
         uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
@@ -19007,26 +18856,9 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_free_transactionfinder(jsi::
         
         return jsi::Value::undefined();
 }
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_init_callback_vtable_transactionfinder(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-    auto vtableInstance =
-        uniffi::payjoin::Bridging<UniffiVTableCallbackInterfaceTransactionFinder>::fromJs(
-            rt,
-            callInvoker,
-            args[0]
-        );
-
-    std::lock_guard<std::mutex> lock(uniffi::payjoin::registry::vtableMutex);
-    uniffi_payjoin_ffi_fn_init_callback_vtable_transactionfinder(
-        uniffi::payjoin::registry::putTable(
-            "UniffiVTableCallbackInterfaceTransactionFinder",
-            vtableInstance
-        )
-    );
-    return jsi::Value::undefined();
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_transactionfinder_callback(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_resolution_resolved_by(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        auto value = uniffi_payjoin_ffi_fn_method_transactionfinder_callback(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi::payjoin::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[1]), 
+        auto value = uniffi_payjoin_ffi_fn_method_resolution_resolved_by(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
             &status
         );
         uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
@@ -19181,15 +19013,25 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsfeerange_cancel(
         
         return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
 }
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsfeerange_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsfeerange_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        auto value = uniffi_payjoin_ffi_fn_method_wantsfeerange_proposal_txid_is_stable(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
+        auto value = uniffi_payjoin_ffi_fn_method_wantsfeerange_classify_tx(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi::payjoin::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[1]), 
             &status
         );
         uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
 
         
-        return uniffi_jsi::Bridging<int8_t>::toJs(rt, callInvoker, value);
+        return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsfeerange_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_method_wantsfeerange_close_session(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_clone_wantsfeerangetransition(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
@@ -19258,6 +19100,26 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsinputs_cancel(js
         
         return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
 }
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsinputs_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_method_wantsinputs_classify_tx(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi::payjoin::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsinputs_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_method_wantsinputs_close_session(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsinputs_commit_inputs(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
         auto value = uniffi_payjoin_ffi_fn_method_wantsinputs_commit_inputs(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
@@ -19277,16 +19139,6 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsinputs_contribut
 
         
         return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsinputs_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        auto value = uniffi_payjoin_ffi_fn_method_wantsinputs_proposal_txid_is_stable(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
-            &status
-        );
-        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
-
-        
-        return uniffi_jsi::Bridging<int8_t>::toJs(rt, callInvoker, value);
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsinputs_try_preserving_privacy(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
@@ -19365,6 +19217,26 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsoutputs_cancel(j
         
         return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
 }
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsoutputs_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_method_wantsoutputs_classify_tx(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi::payjoin::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsoutputs_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_method_wantsoutputs_close_session(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsoutputs_commit_outputs(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
         auto value = uniffi_payjoin_ffi_fn_method_wantsoutputs_commit_outputs(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
@@ -19384,16 +19256,6 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsoutputs_output_s
 
         
         return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsoutputs_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
-        auto value = uniffi_payjoin_ffi_fn_method_wantsoutputs_proposal_txid_is_stable(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
-            &status
-        );
-        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
-
-        
-        return uniffi_jsi::Bridging<int8_t>::toJs(rt, callInvoker, value);
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_method_wantsoutputs_replace_receiver_outputs(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
@@ -21419,6 +21281,26 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_func_receiver_manual_finaliz
         
         return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
 }
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_func_classify_receiver_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_func_classify_receiver_tx(uniffi::payjoin::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[0]), uniffi::payjoin::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi::payjoin::Bridging<RustBuffer>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_func_close_receiver_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
+        auto value = uniffi_payjoin_ffi_fn_func_close_receiver_session(uniffi::payjoin::Bridging<RustBuffer>::fromJs(rt, callInvoker, args[0]), uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[1]), 
+            &status
+        );
+        uniffi::payjoin::Bridging<RustCallStatus>::copyIntoJs(rt, callInvoker, status, args[count - 1]);
+
+        
+        return uniffi_jsi::Bridging</*handle*/ uint64_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_fn_func_replay_receiver_event_log(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         RustCallStatus status = uniffi::payjoin::Bridging<RustCallStatus>::rustSuccess(rt);
         auto value = uniffi_payjoin_ffi_fn_func_replay_receiver_event_log(uniffi_jsi::Bridging</*handle*/ uint64_t>::fromJs(rt, callInvoker, args[0]), 
@@ -21853,6 +21735,20 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_func_receiver_manual_f
         
         return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_func_classify_receiver_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_func_classify_receiver_tx(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_func_close_receiver_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_func_close_receiver_session(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_func_replay_receiver_event_log(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_payjoin_ffi_checksum_func_replay_receiver_event_log(
         );
@@ -21911,6 +21807,20 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_canceltransitio
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_canceltransition_save_async(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_payjoin_ffi_checksum_method_canceltransition_save_async(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_closetransition_save(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_closetransition_save(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_closetransition_save_async(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_closetransition_save_async(
         );
 
         
@@ -22126,6 +22036,20 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowne
         
         return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_maybeinputsowned_classify_tx(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_maybeinputsowned_close_session(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_extract_tx_to_schedule_broadcast(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_payjoin_ffi_checksum_method_maybeinputsowned_extract_tx_to_schedule_broadcast(
         );
@@ -22135,13 +22059,6 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowne
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_inputs_owned_checklist(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_payjoin_ffi_checksum_method_maybeinputsowned_inputs_owned_checklist(
-        );
-
-        
-        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        auto value = uniffi_payjoin_ffi_checksum_method_maybeinputsowned_proposal_txid_is_stable(
         );
 
         
@@ -22182,15 +22099,22 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsseen
         
         return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_inputs_seen_checklist(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        auto value = uniffi_payjoin_ffi_checksum_method_maybeinputsseen_inputs_seen_checklist(
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_maybeinputsseen_classify_tx(
         );
 
         
         return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        auto value = uniffi_payjoin_ffi_checksum_method_maybeinputsseen_proposal_txid_is_stable(
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_maybeinputsseen_close_session(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_inputs_seen_checklist(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_maybeinputsseen_inputs_seen_checklist(
         );
 
         
@@ -22217,29 +22141,15 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_monitor_cancel(
         
         return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_monitor_check_for_transaction(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        auto value = uniffi_payjoin_ffi_checksum_method_monitor_check_for_transaction(
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_monitor_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_monitor_classify_tx(
         );
 
         
         return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_monitor_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        auto value = uniffi_payjoin_ffi_checksum_method_monitor_proposal_txid_is_stable(
-        );
-
-        
-        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_monitortransition_save(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        auto value = uniffi_payjoin_ffi_checksum_method_monitortransition_save(
-        );
-
-        
-        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_monitortransition_save_async(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        auto value = uniffi_payjoin_ffi_checksum_method_monitortransition_save_async(
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_monitor_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_monitor_close_session(
         );
 
         
@@ -22273,6 +22183,20 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_outputsunknown_
         
         return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_outputsunknown_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_outputsunknown_classify_tx(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_outputsunknown_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_outputsunknown_close_session(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_outputsunknown_identify_receiver_outputs(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_payjoin_ffi_checksum_method_outputsunknown_identify_receiver_outputs(
         );
@@ -22282,13 +22206,6 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_outputsunknown_
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_outputsunknown_outputs_owned_checklist(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_payjoin_ffi_checksum_method_outputsunknown_outputs_owned_checklist(
-        );
-
-        
-        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_outputsunknown_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        auto value = uniffi_payjoin_ffi_checksum_method_outputsunknown_proposal_txid_is_stable(
         );
 
         
@@ -22315,6 +22232,20 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_payjoinproposal
         
         return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_payjoinproposal_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_payjoinproposal_classify_tx(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_payjoinproposal_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_payjoinproposal_close_session(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_payjoinproposal_create_post_request(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_payjoin_ffi_checksum_method_payjoinproposal_create_post_request(
         );
@@ -22324,13 +22255,6 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_payjoinproposal
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_payjoinproposal_process_response(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_payjoin_ffi_checksum_method_payjoinproposal_process_response(
-        );
-
-        
-        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_payjoinproposal_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        auto value = uniffi_payjoin_ffi_checksum_method_payjoinproposal_proposal_txid_is_stable(
         );
 
         
@@ -22385,6 +22309,20 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_provisionalprop
         
         return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_provisionalproposal_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_provisionalproposal_classify_tx(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_provisionalproposal_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_provisionalproposal_close_session(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_provisionalproposal_finalize_proposal(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_payjoin_ffi_checksum_method_provisionalproposal_finalize_proposal(
         );
@@ -22394,13 +22332,6 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_provisionalprop
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_provisionalproposal_finalize_signed_proposal(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_payjoin_ffi_checksum_method_provisionalproposal_finalize_signed_proposal(
-        );
-
-        
-        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_provisionalproposal_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        auto value = uniffi_payjoin_ffi_checksum_method_provisionalproposal_proposal_txid_is_stable(
         );
 
         
@@ -22511,8 +22442,8 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_replayresult_st
         
         return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_transactionfinder_callback(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        auto value = uniffi_payjoin_ffi_checksum_method_transactionfinder_callback(
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_resolution_resolved_by(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_resolution_resolved_by(
         );
 
         
@@ -22581,8 +22512,15 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsfeerange_c
         
         return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsfeerange_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        auto value = uniffi_payjoin_ffi_checksum_method_wantsfeerange_proposal_txid_is_stable(
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsfeerange_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_wantsfeerange_classify_tx(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsfeerange_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_wantsfeerange_close_session(
         );
 
         
@@ -22609,6 +22547,20 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsinputs_can
         
         return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsinputs_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_wantsinputs_classify_tx(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsinputs_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_wantsinputs_close_session(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsinputs_commit_inputs(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_payjoin_ffi_checksum_method_wantsinputs_commit_inputs(
         );
@@ -22618,13 +22570,6 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsinputs_com
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsinputs_contribute_inputs(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_payjoin_ffi_checksum_method_wantsinputs_contribute_inputs(
-        );
-
-        
-        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsinputs_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        auto value = uniffi_payjoin_ffi_checksum_method_wantsinputs_proposal_txid_is_stable(
         );
 
         
@@ -22658,6 +22603,20 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsoutputs_ca
         
         return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
 }
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsoutputs_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_wantsoutputs_classify_tx(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
+jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsoutputs_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
+        auto value = uniffi_payjoin_ffi_checksum_method_wantsoutputs_close_session(
+        );
+
+        
+        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
+}
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsoutputs_commit_outputs(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_payjoin_ffi_checksum_method_wantsoutputs_commit_outputs(
         );
@@ -22667,13 +22626,6 @@ jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsoutputs_co
 }
 jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsoutputs_output_substitution(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
         auto value = uniffi_payjoin_ffi_checksum_method_wantsoutputs_output_substitution(
-        );
-
-        
-        return uniffi_jsi::Bridging<uint16_t>::toJs(rt, callInvoker, value);
-}
-jsi::Value NativePayjoin::cpp_uniffi_payjoin_ffi_checksum_method_wantsoutputs_proposal_txid_is_stable(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count) {
-        auto value = uniffi_payjoin_ffi_checksum_method_wantsoutputs_proposal_txid_is_stable(
         );
 
         

@@ -220,6 +220,14 @@ interface NativeModuleInterface {
     ptr: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): void;
+  ubrn_uniffi_payjoin_ffi_fn_clone_closetransition(
+    ptr: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_free_closetransition(
+    ptr: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): void;
   ubrn_uniffi_payjoin_ffi_fn_clone_coinselectionerror(
     ptr: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -476,14 +484,6 @@ interface NativeModuleInterface {
     ptr: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): void;
-  ubrn_uniffi_payjoin_ffi_fn_clone_monitortransition(
-    ptr: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): bigint;
-  ubrn_uniffi_payjoin_ffi_fn_free_monitortransition(
-    ptr: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): void;
   ubrn_uniffi_payjoin_ffi_fn_clone_ohttperror(
     ptr: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -708,6 +708,14 @@ interface NativeModuleInterface {
     ptr: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): void;
+  ubrn_uniffi_payjoin_ffi_fn_clone_resolution(
+    ptr: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_free_resolution(
+    ptr: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): void;
   ubrn_uniffi_payjoin_ffi_fn_clone_senderbuilder(
     ptr: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -793,14 +801,6 @@ interface NativeModuleInterface {
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
   ubrn_uniffi_payjoin_ffi_fn_free_sessionerror(
-    ptr: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): void;
-  ubrn_uniffi_payjoin_ffi_fn_clone_transactionfinder(
-    ptr: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): bigint;
-  ubrn_uniffi_payjoin_ffi_fn_free_transactionfinder(
     ptr: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): void;
@@ -967,9 +967,16 @@ interface NativeModuleInterface {
   ubrn_uniffi_payjoin_ffi_fn_init_callback_vtable_processpsbt(
     vtable: UniffiVTableCallbackInterfacePayjoinProcessPsbt
   ): void;
-  ubrn_uniffi_payjoin_ffi_fn_init_callback_vtable_transactionfinder(
-    vtable: UniffiVTableCallbackInterfacePayjoinTransactionFinder
-  ): void;
+  ubrn_uniffi_payjoin_ffi_fn_func_classify_receiver_tx(
+    session: Uint8Array,
+    tx: Uint8Array,
+    uniffi_out_err: UniffiRustCallStatus
+  ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_func_close_receiver_session(
+    session: Uint8Array,
+    resolution: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
   ubrn_uniffi_payjoin_ffi_fn_func_fetch_ohttp_keys(
     ohttpRelay: Uint8Array,
     payjoinDirectory: Uint8Array
@@ -1063,6 +1070,15 @@ interface NativeModuleInterface {
     uniffi_out_err: UniffiRustCallStatus
   ): Uint8Array;
   ubrn_uniffi_payjoin_ffi_fn_method_canceltransition_save_async(
+    uniffiSelf: bigint,
+    persister: bigint
+  ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_method_closetransition_save(
+    uniffiSelf: bigint,
+    persister: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): void;
+  ubrn_uniffi_payjoin_ffi_fn_method_closetransition_save_async(
     uniffiSelf: bigint,
     persister: bigint
   ): bigint;
@@ -1340,6 +1356,16 @@ interface NativeModuleInterface {
     isOwned: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_classify_tx(
+    uniffiSelf: bigint,
+    tx: Uint8Array,
+    uniffi_out_err: UniffiRustCallStatus
+  ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_close_session(
+    uniffiSelf: bigint,
+    resolution: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
   ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_extract_tx_to_schedule_broadcast(
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -1348,10 +1374,6 @@ interface NativeModuleInterface {
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): Uint8Array;
-  ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_proposal_txid_is_stable(
-    uniffiSelf: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): number;
   ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsownedtransition_save(
     uniffiSelf: bigint,
     persister: bigint,
@@ -1375,14 +1397,20 @@ interface NativeModuleInterface {
     isKnown: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseen_classify_tx(
+    uniffiSelf: bigint,
+    tx: Uint8Array,
+    uniffi_out_err: UniffiRustCallStatus
+  ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseen_close_session(
+    uniffiSelf: bigint,
+    resolution: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
   ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseen_inputs_seen_checklist(
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): Uint8Array;
-  ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseen_proposal_txid_is_stable(
-    uniffiSelf: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): number;
   ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseentransition_save(
     uniffiSelf: bigint,
     persister: bigint,
@@ -1396,23 +1424,15 @@ interface NativeModuleInterface {
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
-  ubrn_uniffi_payjoin_ffi_fn_method_monitor_check_for_transaction(
+  ubrn_uniffi_payjoin_ffi_fn_method_monitor_classify_tx(
     uniffiSelf: bigint,
-    findTransaction: bigint,
+    tx: Uint8Array,
     uniffi_out_err: UniffiRustCallStatus
-  ): bigint;
-  ubrn_uniffi_payjoin_ffi_fn_method_monitor_proposal_txid_is_stable(
+  ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_monitor_close_session(
     uniffiSelf: bigint,
+    resolution: bigint,
     uniffi_out_err: UniffiRustCallStatus
-  ): number;
-  ubrn_uniffi_payjoin_ffi_fn_method_monitortransition_save(
-    uniffiSelf: bigint,
-    persister: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): void;
-  ubrn_uniffi_payjoin_ffi_fn_method_monitortransition_save_async(
-    uniffiSelf: bigint,
-    persister: bigint
   ): bigint;
   ubrn_uniffi_payjoin_ffi_fn_method_ohttperror_uniffi_trait_debug(
     uniffiSelf: bigint,
@@ -1452,6 +1472,16 @@ interface NativeModuleInterface {
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_method_outputsunknown_classify_tx(
+    uniffiSelf: bigint,
+    tx: Uint8Array,
+    uniffi_out_err: UniffiRustCallStatus
+  ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_outputsunknown_close_session(
+    uniffiSelf: bigint,
+    resolution: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
   ubrn_uniffi_payjoin_ffi_fn_method_outputsunknown_identify_receiver_outputs(
     uniffiSelf: bigint,
     isReceiverOutput: bigint,
@@ -1461,10 +1491,6 @@ interface NativeModuleInterface {
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): Uint8Array;
-  ubrn_uniffi_payjoin_ffi_fn_method_outputsunknown_proposal_txid_is_stable(
-    uniffiSelf: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): number;
   ubrn_uniffi_payjoin_ffi_fn_method_outputsunknowntransition_save(
     uniffiSelf: bigint,
     persister: bigint,
@@ -1478,6 +1504,16 @@ interface NativeModuleInterface {
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_classify_tx(
+    uniffiSelf: bigint,
+    tx: Uint8Array,
+    uniffi_out_err: UniffiRustCallStatus
+  ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_close_session(
+    uniffiSelf: bigint,
+    resolution: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
   ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_create_post_request(
     uniffiSelf: bigint,
     ohttpRelay: Uint8Array,
@@ -1489,10 +1525,6 @@ interface NativeModuleInterface {
     ohttpContext: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
-  ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_proposal_txid_is_stable(
-    uniffiSelf: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): number;
   ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_psbt(
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -1599,6 +1631,16 @@ interface NativeModuleInterface {
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_classify_tx(
+    uniffiSelf: bigint,
+    tx: Uint8Array,
+    uniffi_out_err: UniffiRustCallStatus
+  ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_close_session(
+    uniffiSelf: bigint,
+    resolution: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
   ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_finalize_proposal(
     uniffiSelf: bigint,
     processPsbt: bigint,
@@ -1609,10 +1651,6 @@ interface NativeModuleInterface {
     signedPsbt: Uint8Array,
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
-  ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_proposal_txid_is_stable(
-    uniffiSelf: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): number;
   ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_psbt_to_sign(
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -1716,6 +1754,10 @@ interface NativeModuleInterface {
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
   ubrn_uniffi_payjoin_ffi_fn_method_replayresult_state(
+    uniffiSelf: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_resolution_resolved_by(
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): Uint8Array;
@@ -1831,11 +1873,6 @@ interface NativeModuleInterface {
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): Uint8Array;
-  ubrn_uniffi_payjoin_ffi_fn_method_transactionfinder_callback(
-    uniffiSelf: bigint,
-    txid: Uint8Array,
-    uniffi_out_err: UniffiRustCallStatus
-  ): Uint8Array;
   ubrn_uniffi_payjoin_ffi_fn_method_uncheckedoriginalpayload_apply_broadcast_suitability(
     uniffiSelf: bigint,
     minFeeRateSatPerKwu: Uint8Array,
@@ -1948,10 +1985,16 @@ interface NativeModuleInterface {
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
-  ubrn_uniffi_payjoin_ffi_fn_method_wantsfeerange_proposal_txid_is_stable(
+  ubrn_uniffi_payjoin_ffi_fn_method_wantsfeerange_classify_tx(
     uniffiSelf: bigint,
+    tx: Uint8Array,
     uniffi_out_err: UniffiRustCallStatus
-  ): number;
+  ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_wantsfeerange_close_session(
+    uniffiSelf: bigint,
+    resolution: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
   ubrn_uniffi_payjoin_ffi_fn_method_wantsfeerangetransition_save(
     uniffiSelf: bigint,
     persister: bigint,
@@ -1965,6 +2008,16 @@ interface NativeModuleInterface {
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_classify_tx(
+    uniffiSelf: bigint,
+    tx: Uint8Array,
+    uniffi_out_err: UniffiRustCallStatus
+  ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_close_session(
+    uniffiSelf: bigint,
+    resolution: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
   ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_commit_inputs(
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -1974,10 +2027,6 @@ interface NativeModuleInterface {
     replacementInputs: Uint8Array,
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
-  ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_proposal_txid_is_stable(
-    uniffiSelf: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): number;
   ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_try_preserving_privacy(
     uniffiSelf: bigint,
     candidateInputs: Uint8Array,
@@ -1996,6 +2045,16 @@ interface NativeModuleInterface {
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_classify_tx(
+    uniffiSelf: bigint,
+    tx: Uint8Array,
+    uniffi_out_err: UniffiRustCallStatus
+  ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_close_session(
+    uniffiSelf: bigint,
+    resolution: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
   ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_commit_outputs(
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -2004,10 +2063,6 @@ interface NativeModuleInterface {
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): Uint8Array;
-  ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_proposal_txid_is_stable(
-    uniffiSelf: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): number;
   ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_replace_receiver_outputs(
     uniffiSelf: bigint,
     replacementOutputs: Uint8Array,
@@ -2065,6 +2120,8 @@ interface NativeModuleInterface {
     persister: bigint
   ): bigint;
   ubrn_ffi_payjoin_ffi_uniffi_contract_version(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_func_classify_receiver_tx(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_func_close_receiver_session(): number;
   ubrn_uniffi_payjoin_ffi_checksum_func_fetch_ohttp_keys(): number;
   ubrn_uniffi_payjoin_ffi_checksum_func_merge_finalized_proposal_inputs(): number;
   ubrn_uniffi_payjoin_ffi_checksum_func_receiver_manual_contribute(): number;
@@ -2080,6 +2137,8 @@ interface NativeModuleInterface {
   ubrn_uniffi_payjoin_ffi_checksum_method_canbroadcast_callback(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_canceltransition_save(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_canceltransition_save_async(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_closetransition_save(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_closetransition_save_async(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_createrequesterror_is_expired(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_hasreplyableerror_cancel(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_hasreplyableerror_create_error_request(): number;
@@ -2125,37 +2184,39 @@ interface NativeModuleInterface {
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_apply_inputs_owned_checklist(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_cancel(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_check_inputs_not_owned(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_classify_tx(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_close_session(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_extract_tx_to_schedule_broadcast(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_inputs_owned_checklist(): number;
-  ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_proposal_txid_is_stable(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsownedtransition_save(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsownedtransition_save_async(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_apply_inputs_seen_checklist(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_cancel(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_check_no_inputs_seen_before(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_classify_tx(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_close_session(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_inputs_seen_checklist(): number;
-  ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_proposal_txid_is_stable(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseentransition_save(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseentransition_save_async(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_monitor_cancel(): number;
-  ubrn_uniffi_payjoin_ffi_checksum_method_monitor_check_for_transaction(): number;
-  ubrn_uniffi_payjoin_ffi_checksum_method_monitor_proposal_txid_is_stable(): number;
-  ubrn_uniffi_payjoin_ffi_checksum_method_monitortransition_save(): number;
-  ubrn_uniffi_payjoin_ffi_checksum_method_monitortransition_save_async(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_monitor_classify_tx(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_monitor_close_session(): number;
   ubrn_uniffi_payjoin_ffi_checksum_constructor_ohttpkeys_decode(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_outputownedchecklistitem_mark(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_outputownedchecklistitem_value(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_apply_outputs_owned_checklist(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_cancel(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_classify_tx(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_close_session(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_identify_receiver_outputs(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_outputs_owned_checklist(): number;
-  ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_proposal_txid_is_stable(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknowntransition_save(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknowntransition_save_async(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_cancel(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_classify_tx(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_close_session(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_create_post_request(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_process_response(): number;
-  ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_proposal_txid_is_stable(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_psbt(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposaltransition_save(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposaltransition_save_async(): number;
@@ -2174,9 +2235,10 @@ interface NativeModuleInterface {
   ubrn_uniffi_payjoin_ffi_checksum_method_pollingforproposaltransition_save_async(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_processpsbt_callback(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_cancel(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_classify_tx(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_close_session(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_finalize_proposal(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_finalize_signed_proposal(): number;
-  ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_proposal_txid_is_stable(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_psbt_to_sign(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposaltransition_save(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposaltransition_save_async(): number;
@@ -2196,6 +2258,7 @@ interface NativeModuleInterface {
   ubrn_uniffi_payjoin_ffi_checksum_method_receiversessionhistory_status(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_replayresult_session_history(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_replayresult_state(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_resolution_resolved_by(): number;
   ubrn_uniffi_payjoin_ffi_checksum_constructor_senderbuilder_new(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_senderbuilder_always_disable_output_substitution(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_senderbuilder_build_non_incentivizing(): number;
@@ -2216,7 +2279,6 @@ interface NativeModuleInterface {
   ubrn_uniffi_payjoin_ffi_checksum_method_sendersessionoutcome_is_aborted(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_sendersessionoutcome_is_success(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_sendersessionoutcome_success_psbt_base64(): number;
-  ubrn_uniffi_payjoin_ffi_checksum_method_transactionfinder_callback(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_uncheckedoriginalpayload_apply_broadcast_suitability(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_uncheckedoriginalpayload_assume_interactive_receiver(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_uncheckedoriginalpayload_cancel(): number;
@@ -2237,20 +2299,23 @@ interface NativeModuleInterface {
   ubrn_uniffi_payjoin_ffi_checksum_method_v1context_process_response(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_apply_fee_range(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_cancel(): number;
-  ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_proposal_txid_is_stable(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_classify_tx(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_close_session(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerangetransition_save(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerangetransition_save_async(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_cancel(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_classify_tx(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_close_session(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_commit_inputs(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_contribute_inputs(): number;
-  ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_proposal_txid_is_stable(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_try_preserving_privacy(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputstransition_save(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputstransition_save_async(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_cancel(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_classify_tx(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_close_session(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_commit_outputs(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_output_substitution(): number;
-  ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_proposal_txid_is_stable(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_replace_receiver_outputs(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_substitute_receiver_script(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputstransition_save(): number;
@@ -2325,19 +2390,19 @@ interface NativeModuleInterface {
     pointer: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): UniffiGcObject;
+  ubrn_uniffi_internal_fn_method_resolution_ffi__bless_pointer(
+    pointer: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): UniffiGcObject;
+  ubrn_uniffi_internal_fn_method_closetransition_ffi__bless_pointer(
+    pointer: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): UniffiGcObject;
   ubrn_uniffi_internal_fn_method_processpsbt_ffi__bless_pointer(
     pointer: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): UniffiGcObject;
   ubrn_uniffi_internal_fn_method_receivercreaterequesterror_ffi__bless_pointer(
-    pointer: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): UniffiGcObject;
-  ubrn_uniffi_internal_fn_method_transactionfinder_ffi__bless_pointer(
-    pointer: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): UniffiGcObject;
-  ubrn_uniffi_internal_fn_method_monitortransition_ffi__bless_pointer(
     pointer: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): UniffiGcObject;
@@ -2856,21 +2921,6 @@ export type UniffiVTableCallbackInterfacePayjoinProcessPsbt = {
   uniffi_free: UniffiCallbackInterfaceFreePayjoinProcessPsbt;
   uniffi_clone: UniffiCallbackInterfaceClonePayjoinProcessPsbt;
   callback: UniffiCallbackInterfacePayjoinProcessPsbtMethod0;
-};
-type UniffiCallbackInterfacePayjoinTransactionFinderMethod0 = (
-  uniffiHandle: bigint,
-  txid: Uint8Array
-) => Uint8Array;
-type UniffiCallbackInterfaceClonePayjoinTransactionFinder = (
-  handle: bigint
-) => UniffiResult<void>;
-type UniffiCallbackInterfaceFreePayjoinTransactionFinder = (
-  handle: bigint
-) => void;
-export type UniffiVTableCallbackInterfacePayjoinTransactionFinder = {
-  uniffi_free: UniffiCallbackInterfaceFreePayjoinTransactionFinder;
-  uniffi_clone: UniffiCallbackInterfaceClonePayjoinTransactionFinder;
-  callback: UniffiCallbackInterfacePayjoinTransactionFinderMethod0;
 };
 
 // UniffiRustFutureContinuationCallback is generated as part of the component interface's
