@@ -21,7 +21,6 @@ import {
   type UniffiVTableCallbackInterfacePayjoinJsonSenderSessionPersister,
   type UniffiVTableCallbackInterfacePayjoinJsonSenderSessionPersisterAsync,
   type UniffiVTableCallbackInterfacePayjoinProcessPsbt,
-  type UniffiVTableCallbackInterfacePayjoinTransactionFinder,
 } from "./payjoin-ffi";
 import {
   type FfiConverter,
@@ -71,6 +70,82 @@ const uniffiIsDebug =
   false;
 
 // Public interface members begin here.
+
+/**
+ * Classify a consensus-encoded transaction against a receiver session's
+ * Payjoin proposal and fallback transaction.
+ *
+ * Call this with each transaction the wallet receives. Signatures are not
+ * verified, so pass only transactions seen on the network. If several
+ * transactions spend the sender's inputs, classify the one with the most
+ * confirmations.
+ *
+ * Returns a [`Resolution`] holding the classification of `tx`, read with
+ * [`resolved_by`](Resolution::resolved_by), if it spends any of the sender's
+ * original inputs, or `None` if it spends none of them or this session's
+ * current state does not support classification. Pass the [`Resolution`] to
+ * [`close_receiver_session`] once `tx` has enough confirmations to close the
+ * session with finality.
+ */
+export function classifyReceiverTx(
+  session: ReceiveSession,
+  tx: ArrayBuffer
+): ResolutionLike | undefined /*throws*/ {
+  const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+    /*liftError:*/ FfiConverterTypeTransactionParseError.lift.bind(
+      FfiConverterTypeTransactionParseError
+    ),
+    /*caller:*/ (callStatus) => {
+      return nativeModule().ubrn_uniffi_payjoin_ffi_fn_func_classify_receiver_tx(
+        FfiConverterTypeReceiveSession.lower(
+          session,
+          nativeModule().rustbuffer_alloc
+        ),
+        FfiConverterArrayBuffer.lower(tx, nativeModule().rustbuffer_alloc),
+        callStatus
+      );
+    },
+    /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+  );
+  try {
+    return FfiConverterOptionalTypeResolution.lift(__rb);
+  } finally {
+    nativeModule().rustbuffer_free(__rb);
+  }
+}
+
+/**
+ * Close a receiver session.
+ *
+ * Call this with the [`Resolution`] returned by [`classify_receiver_tx`]
+ * once its transaction has enough confirmations.
+ *
+ * Returns a [`CloseTransition`] that, once persisted, closes the receiver
+ * session.
+ */
+export function closeReceiverSession(
+  session: ReceiveSession,
+  resolution: ResolutionLike
+): CloseTransitionLike {
+  return FfiConverterTypeCloseTransition.lift(
+    uniffiCaller.rustCall(
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_func_close_receiver_session(
+          FfiConverterTypeReceiveSession.lower(
+            session,
+            nativeModule().rustbuffer_alloc
+          ),
+          FfiConverterTypeResolution.lower(
+            resolution,
+            nativeModule().rustbuffer_alloc
+          ),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    )
+  );
+}
 
 /**
  * Fetch the OHTTP keys for a payjoin directory, proxied via an OHTTP relay.
@@ -5400,6 +5475,479 @@ const FfiConverterTypeCancelTransition = new FfiConverterObject(
   uniffiTypeCancelTransitionObjectFactory
 );
 
+/**
+ * The classification of the transaction that spent the sender's original
+ * inputs and so resolved the session.
+ */
+export enum ResolvedBy {
+  /**
+   * The Payjoin proposal.
+   */
+  Payjoin,
+  /**
+   * The fallback transaction.
+   */
+  Fallback,
+  /**
+   * Neither the Payjoin proposal nor the fallback, e.g. a fee bump or a
+   * sender double-spend.
+   */
+  Unrecognized,
+}
+
+const FfiConverterTypeResolvedBy = (() => {
+  type TypeName = ResolvedBy;
+  class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+    readFromCursor(c: Cursor): TypeName {
+      switch (c.readI32()) {
+        case 1:
+          return ResolvedBy.Payjoin;
+        case 2:
+          return ResolvedBy.Fallback;
+        case 3:
+          return ResolvedBy.Unrecognized;
+        default:
+          throw new UniffiInternalError.UnexpectedEnumCase();
+      }
+    }
+    writeIntoCursor(value: TypeName, c: Cursor): void {
+      switch (value) {
+        case ResolvedBy.Payjoin:
+          return c.writeI32(1);
+        case ResolvedBy.Fallback:
+          return c.writeI32(2);
+        case ResolvedBy.Unrecognized:
+          return c.writeI32(3);
+      }
+    }
+    allocationSize(value: TypeName): number {
+      return 4;
+    }
+  }
+  return new FFIConverter();
+})();
+
+/**
+ * A transaction spending the sender's original inputs, as classified by
+ * `classify_tx` or [`classify_receiver_tx`].
+ *
+ * Only these return one, so a session cannot be closed with it without
+ * classifying a transaction first.
+ */
+export interface ResolutionLike {
+  /**
+   * Returns the classification of the transaction that spent the sender's
+   * original inputs.
+   */
+  resolvedBy(): ResolvedBy;
+}
+/**
+ * @deprecated Use `ResolutionLike` instead.
+ */
+export type ResolutionInterface = ResolutionLike;
+
+/**
+ * A transaction spending the sender's original inputs, as classified by
+ * `classify_tx` or [`classify_receiver_tx`].
+ *
+ * Only these return one, so a session cannot be closed with it without
+ * classifying a transaction first.
+ */
+export class Resolution extends UniffiAbstractObject implements ResolutionLike {
+  readonly [uniffiTypeNameSymbol] = "Resolution";
+  readonly [destructorGuardSymbol]: UniffiGcObject;
+  readonly [pointerLiteralSymbol]: UniffiHandle;
+  // No primary constructor declared for this class.
+  private constructor(pointer: UniffiHandle) {
+    super();
+    this[pointerLiteralSymbol] = pointer;
+    this[destructorGuardSymbol] =
+      uniffiTypeResolutionObjectFactory.bless(pointer);
+  }
+
+  /**
+   * Returns the classification of the transaction that spent the sender's
+   * original inputs.
+   */
+  resolvedBy(): ResolvedBy {
+    const __rb: Uint8Array = uniffiCaller.rustCall(
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_resolution_resolved_by(
+          uniffiTypeResolutionObjectFactory.clonePointer(this),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterTypeResolvedBy.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  uniffiDestroy(): void {
+    const ptr = (this as any)[destructorGuardSymbol];
+    if (ptr !== undefined) {
+      const pointer = uniffiTypeResolutionObjectFactory.pointer(this);
+      uniffiTypeResolutionObjectFactory.freePointer(pointer);
+      uniffiTypeResolutionObjectFactory.unbless(ptr);
+      delete (this as any)[destructorGuardSymbol];
+    }
+  }
+
+  static instanceOf(obj_: any): obj_ is Resolution {
+    return uniffiTypeResolutionObjectFactory.isConcreteType(obj_);
+  }
+}
+
+const uniffiTypeResolutionObjectFactory: UniffiObjectFactory<ResolutionLike> =
+  (() => {
+    return {
+      create(pointer: UniffiHandle): ResolutionLike {
+        const instance = Object.create(Resolution.prototype);
+        instance[pointerLiteralSymbol] = pointer;
+        instance[destructorGuardSymbol] = this.bless(pointer);
+        instance[uniffiTypeNameSymbol] = "Resolution";
+        return instance;
+      },
+
+      bless(p: UniffiHandle): UniffiGcObject {
+        return uniffiCaller.rustCall(
+          /*caller:*/ (status) =>
+            nativeModule().ubrn_uniffi_internal_fn_method_resolution_ffi__bless_pointer(
+              p,
+              status
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      unbless(ptr_: UniffiGcObject) {
+        ptr_.markDestroyed();
+      },
+
+      pointer(obj_: ResolutionLike): UniffiHandle {
+        if ((obj_ as any)[destructorGuardSymbol] === undefined) {
+          throw new UniffiInternalError.UnexpectedNullPointer();
+        }
+        return (obj_ as any)[pointerLiteralSymbol];
+      },
+
+      clonePointer(obj_: ResolutionLike): UniffiHandle {
+        const pointer = this.pointer(obj_);
+        return uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_clone_resolution(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      freePointer(pointer: UniffiHandle): void {
+        uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_free_resolution(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      isConcreteType(obj_: any): obj_ is ResolutionLike {
+        return (
+          obj_[destructorGuardSymbol] &&
+          obj_[uniffiTypeNameSymbol] === "Resolution"
+        );
+      },
+    };
+  })();
+const FfiConverterTypeResolution = new FfiConverterObject(
+  uniffiTypeResolutionObjectFactory
+);
+
+// Error type: TransactionParseError
+export enum TransactionParseError_Tags {
+  InvalidTransaction = "InvalidTransaction",
+}
+/**
+ * Error decoding a consensus-encoded transaction passed across the FFI boundary.
+ */
+export const TransactionParseError = (() => {
+  type InvalidTransaction__interface = {
+    tag: TransactionParseError_Tags.InvalidTransaction;
+    inner: Readonly<[string]>;
+  };
+  /**
+   * The provided bytes are not a valid consensus-encoded transaction.
+   */
+  class InvalidTransaction_
+    extends UniffiError
+    implements InvalidTransaction__interface
+  {
+    /**
+     * @private
+     * This field is private and should not be used, use `tag` instead.
+     */
+    readonly [uniffiTypeNameSymbol] = "TransactionParseError";
+    readonly tag = TransactionParseError_Tags.InvalidTransaction;
+    readonly inner: Readonly<[string]>;
+    constructor(v0: string) {
+      super("TransactionParseError", "InvalidTransaction");
+
+      this.inner = Object.freeze([v0]);
+    }
+    static new(v0: string): InvalidTransaction_ {
+      return new InvalidTransaction_(v0);
+    }
+
+    static instanceOf(obj: any): obj is InvalidTransaction_ {
+      return obj.tag === TransactionParseError_Tags.InvalidTransaction;
+    }
+    static hasInner(obj: any): obj is InvalidTransaction_ {
+      return InvalidTransaction_.instanceOf(obj);
+    }
+
+    static getInner(obj: InvalidTransaction_): Readonly<[string]> {
+      return obj.inner;
+    }
+  }
+
+  function instanceOf(obj: any): obj is TransactionParseError {
+    return obj[uniffiTypeNameSymbol] === "TransactionParseError";
+  }
+
+  return Object.freeze({
+    instanceOf,
+    InvalidTransaction: InvalidTransaction_,
+  });
+})();
+/**
+ * Error decoding a consensus-encoded transaction passed across the FFI boundary.
+ */
+export type TransactionParseError = InstanceType<
+  (typeof TransactionParseError)["InvalidTransaction"]
+>;
+
+// FfiConverter for enum TransactionParseError
+const FfiConverterTypeTransactionParseError = (() => {
+  type TypeName = TransactionParseError;
+  class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+    readFromCursor(c: Cursor): TypeName {
+      switch (c.readI32()) {
+        case 1:
+          return new TransactionParseError.InvalidTransaction(
+            FfiConverterString.readFromCursor(c)
+          );
+        default:
+          throw new UniffiInternalError.UnexpectedEnumCase();
+      }
+    }
+    writeIntoCursor(value: TypeName, c: Cursor): void {
+      switch (value.tag) {
+        case TransactionParseError_Tags.InvalidTransaction: {
+          c.writeI32(1);
+          const inner = value.inner;
+          FfiConverterString.writeIntoCursor(inner[0], c);
+          return;
+        }
+        default:
+          // Throwing from here means that TransactionParseError_Tags hasn't matched an ordinal.
+          throw new UniffiInternalError.UnexpectedEnumCase();
+      }
+    }
+    allocationSize(value: TypeName): number {
+      switch (value.tag) {
+        case TransactionParseError_Tags.InvalidTransaction: {
+          const inner = value.inner;
+          let size = 4;
+          size += FfiConverterString.allocationSize(inner[0]);
+          return size;
+        }
+        default:
+          throw new UniffiInternalError.UnexpectedEnumCase();
+      }
+    }
+  }
+  return new FFIConverter();
+})();
+
+/**
+ * A transition produced by closing a receiver session.
+ */
+export interface CloseTransitionLike {
+  save(persister: JsonReceiverSessionPersister): /*throws*/ void;
+  saveAsync(
+    persister: JsonReceiverSessionPersisterAsync,
+    asyncOpts_?: { signal: AbortSignal }
+  ): /*throws*/ Promise<void>;
+}
+/**
+ * @deprecated Use `CloseTransitionLike` instead.
+ */
+export type CloseTransitionInterface = CloseTransitionLike;
+
+/**
+ * A transition produced by closing a receiver session.
+ */
+export class CloseTransition
+  extends UniffiAbstractObject
+  implements CloseTransitionLike
+{
+  readonly [uniffiTypeNameSymbol] = "CloseTransition";
+  readonly [destructorGuardSymbol]: UniffiGcObject;
+  readonly [pointerLiteralSymbol]: UniffiHandle;
+  // No primary constructor declared for this class.
+  private constructor(pointer: UniffiHandle) {
+    super();
+    this[pointerLiteralSymbol] = pointer;
+    this[destructorGuardSymbol] =
+      uniffiTypeCloseTransitionObjectFactory.bless(pointer);
+  }
+
+  save(persister: JsonReceiverSessionPersister): void /*throws*/ {
+    uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeReceiverPersistedError.lift.bind(
+        FfiConverterTypeReceiverPersistedError
+      ),
+      /*caller:*/ (callStatus) => {
+        nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_closetransition_save(
+          uniffiTypeCloseTransitionObjectFactory.clonePointer(this),
+          FfiConverterTypeJsonReceiverSessionPersister.lower(
+            persister,
+            nativeModule().rustbuffer_alloc
+          ),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+  }
+
+  async saveAsync(
+    persister: JsonReceiverSessionPersisterAsync,
+    asyncOpts_?: { signal: AbortSignal }
+  ): Promise<void> /*throws*/ {
+    const __stack = uniffiIsDebug ? new Error().stack : undefined;
+    try {
+      return await uniffiRustCallAsync(
+        /*rustCaller:*/ uniffiCaller,
+        /*rustFutureFunc:*/ () => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_closetransition_save_async(
+            uniffiTypeCloseTransitionObjectFactory.clonePointer(this),
+            FfiConverterTypeJsonReceiverSessionPersisterAsync.lower(
+              persister,
+              nativeModule().rustbuffer_alloc
+            )
+          );
+        },
+        /*pollFunc:*/ nativeModule().ubrn_ffi_payjoin_ffi_rust_future_poll_void,
+        /*cancelFunc:*/ nativeModule()
+          .ubrn_ffi_payjoin_ffi_rust_future_cancel_void,
+        /*completeFunc:*/ nativeModule()
+          .ubrn_ffi_payjoin_ffi_rust_future_complete_void,
+        /*freeFunc:*/ nativeModule().ubrn_ffi_payjoin_ffi_rust_future_free_void,
+        /*liftFunc:*/ (_v) => {},
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+        /*asyncOpts:*/ asyncOpts_,
+        /*errorHandler:*/ FfiConverterTypeReceiverPersistedError.lift.bind(
+          FfiConverterTypeReceiverPersistedError
+        )
+      );
+    } catch (__error: any) {
+      if (uniffiIsDebug && __error instanceof Error) {
+        __error.stack = __stack;
+      }
+      throw __error;
+    }
+  }
+
+  uniffiDestroy(): void {
+    const ptr = (this as any)[destructorGuardSymbol];
+    if (ptr !== undefined) {
+      const pointer = uniffiTypeCloseTransitionObjectFactory.pointer(this);
+      uniffiTypeCloseTransitionObjectFactory.freePointer(pointer);
+      uniffiTypeCloseTransitionObjectFactory.unbless(ptr);
+      delete (this as any)[destructorGuardSymbol];
+    }
+  }
+
+  static instanceOf(obj_: any): obj_ is CloseTransition {
+    return uniffiTypeCloseTransitionObjectFactory.isConcreteType(obj_);
+  }
+}
+
+const uniffiTypeCloseTransitionObjectFactory: UniffiObjectFactory<CloseTransitionLike> =
+  (() => {
+    return {
+      create(pointer: UniffiHandle): CloseTransitionLike {
+        const instance = Object.create(CloseTransition.prototype);
+        instance[pointerLiteralSymbol] = pointer;
+        instance[destructorGuardSymbol] = this.bless(pointer);
+        instance[uniffiTypeNameSymbol] = "CloseTransition";
+        return instance;
+      },
+
+      bless(p: UniffiHandle): UniffiGcObject {
+        return uniffiCaller.rustCall(
+          /*caller:*/ (status) =>
+            nativeModule().ubrn_uniffi_internal_fn_method_closetransition_ffi__bless_pointer(
+              p,
+              status
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      unbless(ptr_: UniffiGcObject) {
+        ptr_.markDestroyed();
+      },
+
+      pointer(obj_: CloseTransitionLike): UniffiHandle {
+        if ((obj_ as any)[destructorGuardSymbol] === undefined) {
+          throw new UniffiInternalError.UnexpectedNullPointer();
+        }
+        return (obj_ as any)[pointerLiteralSymbol];
+      },
+
+      clonePointer(obj_: CloseTransitionLike): UniffiHandle {
+        const pointer = this.pointer(obj_);
+        return uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_clone_closetransition(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      freePointer(pointer: UniffiHandle): void {
+        uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_free_closetransition(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      isConcreteType(obj_: any): obj_ is CloseTransitionLike {
+        return (
+          obj_[destructorGuardSymbol] &&
+          obj_[uniffiTypeNameSymbol] === "CloseTransition"
+        );
+      },
+    };
+  })();
+const FfiConverterTypeCloseTransition = new FfiConverterObject(
+  uniffiTypeCloseTransitionObjectFactory
+);
+
 export interface ProcessPsbt {
   callback(psbt: string): /*throws*/ string;
 }
@@ -5778,350 +6326,14 @@ const FfiConverterTypeReceiverCreateRequestError__as_error =
     FfiConverterTypeReceiverCreateRequestError
   );
 
-export interface TransactionFinder {
-  callback(txid: string): /*throws*/ ArrayBuffer | undefined;
-}
-
-export class TransactionFinderImpl
-  extends UniffiAbstractObject
-  implements TransactionFinder
-{
-  readonly [uniffiTypeNameSymbol] = "TransactionFinderImpl";
-  readonly [destructorGuardSymbol]: UniffiGcObject;
-  readonly [pointerLiteralSymbol]: UniffiHandle;
-  // No primary constructor declared for this class.
-  private constructor(pointer: UniffiHandle) {
-    super();
-    this[pointerLiteralSymbol] = pointer;
-    this[destructorGuardSymbol] =
-      uniffiTypeTransactionFinderImplObjectFactory.bless(pointer);
-  }
-
-  callback(txid: string): ArrayBuffer | undefined /*throws*/ {
-    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
-      /*liftError:*/ FfiConverterTypeForeignError.lift.bind(
-        FfiConverterTypeForeignError
-      ),
-      /*caller:*/ (callStatus) => {
-        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_transactionfinder_callback(
-          uniffiTypeTransactionFinderImplObjectFactory.clonePointer(this),
-          FfiConverterString.lower(txid, nativeModule().rustbuffer_alloc),
-          callStatus
-        );
-      },
-      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-    );
-    try {
-      return FfiConverterOptionalBytes.lift(__rb);
-    } finally {
-      nativeModule().rustbuffer_free(__rb);
-    }
-  }
-
-  uniffiDestroy(): void {
-    const ptr = (this as any)[destructorGuardSymbol];
-    if (ptr !== undefined) {
-      const pointer =
-        uniffiTypeTransactionFinderImplObjectFactory.pointer(this);
-      uniffiTypeTransactionFinderImplObjectFactory.freePointer(pointer);
-      uniffiTypeTransactionFinderImplObjectFactory.unbless(ptr);
-      delete (this as any)[destructorGuardSymbol];
-    }
-  }
-
-  static instanceOf(obj_: any): obj_ is TransactionFinderImpl {
-    return uniffiTypeTransactionFinderImplObjectFactory.isConcreteType(obj_);
-  }
-}
-
-const uniffiTypeTransactionFinderImplObjectFactory: UniffiObjectFactory<TransactionFinder> =
-  (() => {
-    return {
-      create(pointer: UniffiHandle): TransactionFinder {
-        const instance = Object.create(TransactionFinderImpl.prototype);
-        instance[pointerLiteralSymbol] = pointer;
-        instance[destructorGuardSymbol] = this.bless(pointer);
-        instance[uniffiTypeNameSymbol] = "TransactionFinderImpl";
-        return instance;
-      },
-
-      bless(p: UniffiHandle): UniffiGcObject {
-        return uniffiCaller.rustCall(
-          /*caller:*/ (status) =>
-            nativeModule().ubrn_uniffi_internal_fn_method_transactionfinder_ffi__bless_pointer(
-              p,
-              status
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      unbless(ptr_: UniffiGcObject) {
-        ptr_.markDestroyed();
-      },
-
-      pointer(obj_: TransactionFinder): UniffiHandle {
-        if ((obj_ as any)[destructorGuardSymbol] === undefined) {
-          throw new UniffiInternalError.UnexpectedNullPointer();
-        }
-        return (obj_ as any)[pointerLiteralSymbol];
-      },
-
-      clonePointer(obj_: TransactionFinder): UniffiHandle {
-        const pointer = this.pointer(obj_);
-        return uniffiCaller.rustCall(
-          /*caller:*/ (callStatus) =>
-            nativeModule().ubrn_uniffi_payjoin_ffi_fn_clone_transactionfinder(
-              pointer,
-              callStatus
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      freePointer(pointer: UniffiHandle): void {
-        uniffiCaller.rustCall(
-          /*caller:*/ (callStatus) =>
-            nativeModule().ubrn_uniffi_payjoin_ffi_fn_free_transactionfinder(
-              pointer,
-              callStatus
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      isConcreteType(obj_: any): obj_ is TransactionFinder {
-        return (
-          obj_[destructorGuardSymbol] &&
-          obj_[uniffiTypeNameSymbol] === "TransactionFinderImpl"
-        );
-      },
-    };
-  })();
-const FfiConverterTypeTransactionFinder = new FfiConverterObjectWithCallbacks(
-  uniffiTypeTransactionFinderImplObjectFactory
-);
-
-// Add a vtable for the callbacks that go in TransactionFinder.
-
-// Put the implementation in a struct so we don't pollute the top-level namespace
-const uniffiCallbackInterfaceTransactionFinder: {
-  vtable: any;
-  register: () => void;
-} = {
-  // Create the VTable using a series of closures.
-  // ts automatically converts these into C callback functions.
-  vtable: {
-    callback: (uniffiHandle: bigint, txid: Uint8Array) => {
-      const uniffiMakeCall = (): ArrayBuffer | undefined => {
-        const jsCallback = FfiConverterTypeTransactionFinder.lift(uniffiHandle);
-        return jsCallback.callback(FfiConverterString.lift(txid));
-      };
-      const uniffiResult = UniffiResult.ready<Uint8Array>();
-      const uniffiHandleSuccess = (obj: any) => {
-        UniffiResult.writeSuccess(
-          uniffiResult,
-          FfiConverterOptionalBytes.lower(obj, nativeModule().rustbuffer_alloc)
-        );
-      };
-      const uniffiHandleError = (code: number, errBuf: UniffiByteArray) => {
-        UniffiResult.writeError(uniffiResult, code, errBuf);
-      };
-      uniffiTraitInterfaceCallWithError(
-        /*makeCall:*/ uniffiMakeCall,
-        /*handleSuccess:*/ uniffiHandleSuccess,
-        /*handleError:*/ uniffiHandleError,
-        /*isErrorType:*/ ForeignError.instanceOf,
-        /*lowerError:*/ FfiConverterTypeForeignError.lower.bind(
-          FfiConverterTypeForeignError
-        ),
-        /*lowerString:*/ FfiConverterString.lower.bind(FfiConverterString),
-        /*alloc:*/ nativeModule().rustbuffer_alloc
-      );
-      return uniffiResult;
-    },
-    uniffi_free: (uniffiHandle: UniffiHandle): void => {
-      // this will throw a stale handle error if the handle isn't found.
-      FfiConverterTypeTransactionFinder.drop(uniffiHandle);
-    },
-    uniffi_clone: (uniffiHandle: UniffiHandle): UniffiHandle => {
-      return FfiConverterTypeTransactionFinder.clone(uniffiHandle);
-    },
-  },
-  register: () => {
-    nativeModule().ubrn_uniffi_payjoin_ffi_fn_init_callback_vtable_transactionfinder(
-      uniffiCallbackInterfaceTransactionFinder.vtable
-    );
-  },
-};
-
-export interface MonitorTransitionLike {
-  save(persister: JsonReceiverSessionPersister): /*throws*/ void;
-  saveAsync(
-    persister: JsonReceiverSessionPersisterAsync,
-    asyncOpts_?: { signal: AbortSignal }
-  ): /*throws*/ Promise<void>;
-}
 /**
- * @deprecated Use `MonitorTransitionLike` instead.
+ * Typestate for a Payjoin proposal that has been posted to the sender.
+ *
+ * Call [`Monitor::classify_tx`] with each transaction the wallet receives, and
+ * close the session with the returned [`Resolution`] once it has enough
+ * confirmations. If nothing spends the sender's inputs before the session
+ * expires, cancel it and broadcast the fallback.
  */
-export type MonitorTransitionInterface = MonitorTransitionLike;
-
-export class MonitorTransition
-  extends UniffiAbstractObject
-  implements MonitorTransitionLike
-{
-  readonly [uniffiTypeNameSymbol] = "MonitorTransition";
-  readonly [destructorGuardSymbol]: UniffiGcObject;
-  readonly [pointerLiteralSymbol]: UniffiHandle;
-  // No primary constructor declared for this class.
-  private constructor(pointer: UniffiHandle) {
-    super();
-    this[pointerLiteralSymbol] = pointer;
-    this[destructorGuardSymbol] =
-      uniffiTypeMonitorTransitionObjectFactory.bless(pointer);
-  }
-
-  save(persister: JsonReceiverSessionPersister): void /*throws*/ {
-    uniffiCaller.rustCallWithError(
-      /*liftError:*/ FfiConverterTypeReceiverPersistedError.lift.bind(
-        FfiConverterTypeReceiverPersistedError
-      ),
-      /*caller:*/ (callStatus) => {
-        nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_monitortransition_save(
-          uniffiTypeMonitorTransitionObjectFactory.clonePointer(this),
-          FfiConverterTypeJsonReceiverSessionPersister.lower(
-            persister,
-            nativeModule().rustbuffer_alloc
-          ),
-          callStatus
-        );
-      },
-      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-    );
-  }
-
-  async saveAsync(
-    persister: JsonReceiverSessionPersisterAsync,
-    asyncOpts_?: { signal: AbortSignal }
-  ): Promise<void> /*throws*/ {
-    const __stack = uniffiIsDebug ? new Error().stack : undefined;
-    try {
-      return await uniffiRustCallAsync(
-        /*rustCaller:*/ uniffiCaller,
-        /*rustFutureFunc:*/ () => {
-          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_monitortransition_save_async(
-            uniffiTypeMonitorTransitionObjectFactory.clonePointer(this),
-            FfiConverterTypeJsonReceiverSessionPersisterAsync.lower(
-              persister,
-              nativeModule().rustbuffer_alloc
-            )
-          );
-        },
-        /*pollFunc:*/ nativeModule().ubrn_ffi_payjoin_ffi_rust_future_poll_void,
-        /*cancelFunc:*/ nativeModule()
-          .ubrn_ffi_payjoin_ffi_rust_future_cancel_void,
-        /*completeFunc:*/ nativeModule()
-          .ubrn_ffi_payjoin_ffi_rust_future_complete_void,
-        /*freeFunc:*/ nativeModule().ubrn_ffi_payjoin_ffi_rust_future_free_void,
-        /*liftFunc:*/ (_v) => {},
-        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
-        /*asyncOpts:*/ asyncOpts_,
-        /*errorHandler:*/ FfiConverterTypeReceiverPersistedError.lift.bind(
-          FfiConverterTypeReceiverPersistedError
-        )
-      );
-    } catch (__error: any) {
-      if (uniffiIsDebug && __error instanceof Error) {
-        __error.stack = __stack;
-      }
-      throw __error;
-    }
-  }
-
-  uniffiDestroy(): void {
-    const ptr = (this as any)[destructorGuardSymbol];
-    if (ptr !== undefined) {
-      const pointer = uniffiTypeMonitorTransitionObjectFactory.pointer(this);
-      uniffiTypeMonitorTransitionObjectFactory.freePointer(pointer);
-      uniffiTypeMonitorTransitionObjectFactory.unbless(ptr);
-      delete (this as any)[destructorGuardSymbol];
-    }
-  }
-
-  static instanceOf(obj_: any): obj_ is MonitorTransition {
-    return uniffiTypeMonitorTransitionObjectFactory.isConcreteType(obj_);
-  }
-}
-
-const uniffiTypeMonitorTransitionObjectFactory: UniffiObjectFactory<MonitorTransitionLike> =
-  (() => {
-    return {
-      create(pointer: UniffiHandle): MonitorTransitionLike {
-        const instance = Object.create(MonitorTransition.prototype);
-        instance[pointerLiteralSymbol] = pointer;
-        instance[destructorGuardSymbol] = this.bless(pointer);
-        instance[uniffiTypeNameSymbol] = "MonitorTransition";
-        return instance;
-      },
-
-      bless(p: UniffiHandle): UniffiGcObject {
-        return uniffiCaller.rustCall(
-          /*caller:*/ (status) =>
-            nativeModule().ubrn_uniffi_internal_fn_method_monitortransition_ffi__bless_pointer(
-              p,
-              status
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      unbless(ptr_: UniffiGcObject) {
-        ptr_.markDestroyed();
-      },
-
-      pointer(obj_: MonitorTransitionLike): UniffiHandle {
-        if ((obj_ as any)[destructorGuardSymbol] === undefined) {
-          throw new UniffiInternalError.UnexpectedNullPointer();
-        }
-        return (obj_ as any)[pointerLiteralSymbol];
-      },
-
-      clonePointer(obj_: MonitorTransitionLike): UniffiHandle {
-        const pointer = this.pointer(obj_);
-        return uniffiCaller.rustCall(
-          /*caller:*/ (callStatus) =>
-            nativeModule().ubrn_uniffi_payjoin_ffi_fn_clone_monitortransition(
-              pointer,
-              callStatus
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      freePointer(pointer: UniffiHandle): void {
-        uniffiCaller.rustCall(
-          /*caller:*/ (callStatus) =>
-            nativeModule().ubrn_uniffi_payjoin_ffi_fn_free_monitortransition(
-              pointer,
-              callStatus
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      isConcreteType(obj_: any): obj_ is MonitorTransitionLike {
-        return (
-          obj_[destructorGuardSymbol] &&
-          obj_[uniffiTypeNameSymbol] === "MonitorTransition"
-        );
-      },
-    };
-  })();
-const FfiConverterTypeMonitorTransition = new FfiConverterObject(
-  uniffiTypeMonitorTransitionObjectFactory
-);
-
 export interface MonitorLike {
   /**
    * Cancel the Payjoin session and return pending fallback handling.
@@ -6131,35 +6343,54 @@ export interface MonitorLike {
    */
   cancel(): CancelTransitionLike;
   /**
-   * Check the network for the payjoin or fallback transaction via the
-   * `find_transaction` callback.
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
    *
-   * Returns a [`MonitorTransition`] that, once persisted, completes
-   * the session if a transaction is found.
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
    */
-  checkForTransaction(
-    findTransaction: TransactionFinder
-  ): MonitorTransitionLike;
+  classifyTx(tx: ArrayBuffer): /*throws*/ ResolutionLike | undefined;
   /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
+   * Close the Payjoin session.
    *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
    */
-  proposalTxidIsStable(): boolean;
+  closeSession(resolution: ResolutionLike): CloseTransitionLike;
 }
 /**
  * @deprecated Use `MonitorLike` instead.
  */
 export type MonitorInterface = MonitorLike;
 
+/**
+ * Typestate for a Payjoin proposal that has been posted to the sender.
+ *
+ * Call [`Monitor::classify_tx`] with each transaction the wallet receives, and
+ * close the session with the returned [`Resolution`] once it has enough
+ * confirmations. If nothing spends the sender's inputs before the session
+ * expires, cancel it and broadcast the fallback.
+ */
 export class Monitor extends UniffiAbstractObject implements MonitorLike {
   readonly [uniffiTypeNameSymbol] = "Monitor";
   readonly [destructorGuardSymbol]: UniffiGcObject;
@@ -6192,51 +6423,69 @@ export class Monitor extends UniffiAbstractObject implements MonitorLike {
   }
 
   /**
-   * Check the network for the payjoin or fallback transaction via the
-   * `find_transaction` callback.
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
    *
-   * Returns a [`MonitorTransition`] that, once persisted, completes
-   * the session if a transaction is found.
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
    */
-  checkForTransaction(
-    findTransaction: TransactionFinder
-  ): MonitorTransitionLike {
-    return FfiConverterTypeMonitorTransition.lift(
-      uniffiCaller.rustCall(
-        /*caller:*/ (callStatus) => {
-          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_monitor_check_for_transaction(
-            uniffiTypeMonitorObjectFactory.clonePointer(this),
-            FfiConverterTypeTransactionFinder.lower(
-              findTransaction,
-              nativeModule().rustbuffer_alloc
-            ),
-            callStatus
-          );
-        },
-        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-      )
+  classifyTx(tx: ArrayBuffer): ResolutionLike | undefined /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeTransactionParseError.lift.bind(
+        FfiConverterTypeTransactionParseError
+      ),
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_monitor_classify_tx(
+          uniffiTypeMonitorObjectFactory.clonePointer(this),
+          FfiConverterArrayBuffer.lower(tx, nativeModule().rustbuffer_alloc),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
     );
+    try {
+      return FfiConverterOptionalTypeResolution.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
   }
 
   /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
+   * Close the Payjoin session.
    *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
    */
-  proposalTxidIsStable(): boolean {
-    return FfiConverterBool.lift(
+  closeSession(resolution: ResolutionLike): CloseTransitionLike {
+    return FfiConverterTypeCloseTransition.lift(
       uniffiCaller.rustCall(
         /*caller:*/ (callStatus) => {
-          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_monitor_proposal_txid_is_stable(
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_monitor_close_session(
             uniffiTypeMonitorObjectFactory.clonePointer(this),
+            FfiConverterTypeResolution.lower(
+              resolution,
+              nativeModule().rustbuffer_alloc
+            ),
             callStatus
           );
         },
@@ -6516,6 +6765,41 @@ export interface PayjoinProposalLike {
    */
   cancel(): CancelTransitionLike;
   /**
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
+   *
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
+   */
+  classifyTx(tx: ArrayBuffer): /*throws*/ ResolutionLike | undefined;
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike;
+  /**
    * Construct an OHTTP-encapsulated HTTP request carrying the Proposal PSBT.
    *
    * The inner HTTP method, body encoding, and target mailbox depend on
@@ -6543,20 +6827,6 @@ export interface PayjoinProposalLike {
     body: ArrayBuffer,
     ohttpContext: ClientResponseLike
   ): PayjoinProposalTransitionLike;
-  /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
-   *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
-   */
-  proposalTxidIsStable(): boolean;
   /**
    * Returns the finalized payjoin proposal PSBT.
    */
@@ -6594,6 +6864,78 @@ export class PayjoinProposal
         /*caller:*/ (callStatus) => {
           return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_cancel(
             uniffiTypePayjoinProposalObjectFactory.clonePointer(this),
+            callStatus
+          );
+        },
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+      )
+    );
+  }
+
+  /**
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
+   *
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
+   */
+  classifyTx(tx: ArrayBuffer): ResolutionLike | undefined /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeTransactionParseError.lift.bind(
+        FfiConverterTypeTransactionParseError
+      ),
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_classify_tx(
+          uniffiTypePayjoinProposalObjectFactory.clonePointer(this),
+          FfiConverterArrayBuffer.lower(tx, nativeModule().rustbuffer_alloc),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterOptionalTypeResolution.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike {
+    return FfiConverterTypeCloseTransition.lift(
+      uniffiCaller.rustCall(
+        /*caller:*/ (callStatus) => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_close_session(
+            uniffiTypePayjoinProposalObjectFactory.clonePointer(this),
+            FfiConverterTypeResolution.lower(
+              resolution,
+              nativeModule().rustbuffer_alloc
+            ),
             callStatus
           );
         },
@@ -6663,33 +7005,6 @@ export class PayjoinProposal
               ohttpContext,
               nativeModule().rustbuffer_alloc
             ),
-            callStatus
-          );
-        },
-        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-      )
-    );
-  }
-
-  /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
-   *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
-   */
-  proposalTxidIsStable(): boolean {
-    return FfiConverterBool.lift(
-      uniffiCaller.rustCall(
-        /*caller:*/ (callStatus) => {
-          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_payjoinproposal_proposal_txid_is_stable(
-            uniffiTypePayjoinProposalObjectFactory.clonePointer(this),
             callStatus
           );
         },
@@ -6996,6 +7311,41 @@ export interface ProvisionalProposalLike {
    */
   cancel(): CancelTransitionLike;
   /**
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
+   *
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
+   */
+  classifyTx(tx: ArrayBuffer): /*throws*/ ResolutionLike | undefined;
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike;
+  /**
    * Finalize the proposal by signing the PSBT via the `process_psbt` callback.
    *
    * Returns a [`ProvisionalProposalTransition`] that, once persisted,
@@ -7014,20 +7364,6 @@ export interface ProvisionalProposalLike {
   finalizeSignedProposal(
     signedPsbt: string
   ): /*throws*/ ProvisionalProposalTransitionLike;
-  /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
-   *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
-   */
-  proposalTxidIsStable(): boolean;
   /**
    * Extract the PSBT that needs to be signed by the receiver's wallet.
    *
@@ -7067,6 +7403,78 @@ export class ProvisionalProposal
         /*caller:*/ (callStatus) => {
           return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_cancel(
             uniffiTypeProvisionalProposalObjectFactory.clonePointer(this),
+            callStatus
+          );
+        },
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+      )
+    );
+  }
+
+  /**
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
+   *
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
+   */
+  classifyTx(tx: ArrayBuffer): ResolutionLike | undefined /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeTransactionParseError.lift.bind(
+        FfiConverterTypeTransactionParseError
+      ),
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_classify_tx(
+          uniffiTypeProvisionalProposalObjectFactory.clonePointer(this),
+          FfiConverterArrayBuffer.lower(tx, nativeModule().rustbuffer_alloc),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterOptionalTypeResolution.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike {
+    return FfiConverterTypeCloseTransition.lift(
+      uniffiCaller.rustCall(
+        /*caller:*/ (callStatus) => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_close_session(
+            uniffiTypeProvisionalProposalObjectFactory.clonePointer(this),
+            FfiConverterTypeResolution.lower(
+              resolution,
+              nativeModule().rustbuffer_alloc
+            ),
             callStatus
           );
         },
@@ -7125,33 +7533,6 @@ export class ProvisionalProposal
               signedPsbt,
               nativeModule().rustbuffer_alloc
             ),
-            callStatus
-          );
-        },
-        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-      )
-    );
-  }
-
-  /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
-   *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
-   */
-  proposalTxidIsStable(): boolean {
-    return FfiConverterBool.lift(
-      uniffiCaller.rustCall(
-        /*caller:*/ (callStatus) => {
-          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_provisionalproposal_proposal_txid_is_stable(
-            uniffiTypeProvisionalProposalObjectFactory.clonePointer(this),
             callStatus
           );
         },
@@ -7481,19 +7862,40 @@ export interface WantsFeeRangeLike {
    */
   cancel(): CancelTransitionLike;
   /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
    *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
    */
-  proposalTxidIsStable(): boolean;
+  classifyTx(tx: ArrayBuffer): /*throws*/ ResolutionLike | undefined;
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike;
 }
 /**
  * @deprecated Use `WantsFeeRangeLike` instead.
@@ -7586,24 +7988,69 @@ export class WantsFeeRange
   }
 
   /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
    *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
    */
-  proposalTxidIsStable(): boolean {
-    return FfiConverterBool.lift(
+  classifyTx(tx: ArrayBuffer): ResolutionLike | undefined /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeTransactionParseError.lift.bind(
+        FfiConverterTypeTransactionParseError
+      ),
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_wantsfeerange_classify_tx(
+          uniffiTypeWantsFeeRangeObjectFactory.clonePointer(this),
+          FfiConverterArrayBuffer.lower(tx, nativeModule().rustbuffer_alloc),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterOptionalTypeResolution.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike {
+    return FfiConverterTypeCloseTransition.lift(
       uniffiCaller.rustCall(
         /*caller:*/ (callStatus) => {
-          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_wantsfeerange_proposal_txid_is_stable(
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_wantsfeerange_close_session(
             uniffiTypeWantsFeeRangeObjectFactory.clonePointer(this),
+            FfiConverterTypeResolution.lower(
+              resolution,
+              nativeModule().rustbuffer_alloc
+            ),
             callStatus
           );
         },
@@ -8524,6 +8971,41 @@ export interface WantsInputsLike {
    */
   cancel(): CancelTransitionLike;
   /**
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
+   *
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
+   */
+  classifyTx(tx: ArrayBuffer): /*throws*/ ResolutionLike | undefined;
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike;
+  /**
    * Commit the input contributions and proceed to fee negotiation.
    *
    * Returns a [`WantsInputsTransition`] that, once persisted,
@@ -8538,20 +9020,6 @@ export interface WantsInputsLike {
   contributeInputs(
     replacementInputs: Array<InputPairLike>
   ): /*throws*/ WantsInputsLike;
-  /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
-   *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
-   */
-  proposalTxidIsStable(): boolean;
   /**
    * Select receiver input such that the payjoin avoids surveillance.
    * Return the input chosen that has been applied to the Proposal.
@@ -8608,6 +9076,78 @@ export class WantsInputs
   }
 
   /**
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
+   *
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
+   */
+  classifyTx(tx: ArrayBuffer): ResolutionLike | undefined /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeTransactionParseError.lift.bind(
+        FfiConverterTypeTransactionParseError
+      ),
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_classify_tx(
+          uniffiTypeWantsInputsObjectFactory.clonePointer(this),
+          FfiConverterArrayBuffer.lower(tx, nativeModule().rustbuffer_alloc),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterOptionalTypeResolution.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike {
+    return FfiConverterTypeCloseTransition.lift(
+      uniffiCaller.rustCall(
+        /*caller:*/ (callStatus) => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_close_session(
+            uniffiTypeWantsInputsObjectFactory.clonePointer(this),
+            FfiConverterTypeResolution.lower(
+              resolution,
+              nativeModule().rustbuffer_alloc
+            ),
+            callStatus
+          );
+        },
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+      )
+    );
+  }
+
+  /**
    * Commit the input contributions and proceed to fee negotiation.
    *
    * Returns a [`WantsInputsTransition`] that, once persisted,
@@ -8647,33 +9187,6 @@ export class WantsInputs
               replacementInputs,
               nativeModule().rustbuffer_alloc
             ),
-            callStatus
-          );
-        },
-        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-      )
-    );
-  }
-
-  /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
-   *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
-   */
-  proposalTxidIsStable(): boolean {
-    return FfiConverterBool.lift(
-      uniffiCaller.rustCall(
-        /*caller:*/ (callStatus) => {
-          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_wantsinputs_proposal_txid_is_stable(
-            uniffiTypeWantsInputsObjectFactory.clonePointer(this),
             callStatus
           );
         },
@@ -9333,6 +9846,41 @@ export interface WantsOutputsLike {
    */
   cancel(): CancelTransitionLike;
   /**
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
+   *
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
+   */
+  classifyTx(tx: ArrayBuffer): /*throws*/ ResolutionLike | undefined;
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike;
+  /**
    * Commit the output modifications and proceed to input contribution.
    *
    * Returns a [`WantsOutputsTransition`] that, once persisted,
@@ -9343,20 +9891,6 @@ export interface WantsOutputsLike {
    * Returns whether output substitution is enabled for this session.
    */
   outputSubstitution(): OutputSubstitution;
-  /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
-   *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
-   */
-  proposalTxidIsStable(): boolean;
   /**
    * Replace all receiver outputs with the provided `replacement_outputs`,
    * and set up the `drain_script` as the receiver-owned output whose value
@@ -9370,6 +9904,9 @@ export interface WantsOutputsLike {
   ): /*throws*/ WantsOutputsLike;
   /**
    * Substitute the receiver output script with the provided script.
+   *
+   * If `output_script` is not owned by the receiver's wallet, watch it to
+   * find the Payjoin proposal when it settles.
    *
    * Returns an updated [`WantsOutputs`] with the substituted output.
    */
@@ -9409,6 +9946,78 @@ export class WantsOutputs
         /*caller:*/ (callStatus) => {
           return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_cancel(
             uniffiTypeWantsOutputsObjectFactory.clonePointer(this),
+            callStatus
+          );
+        },
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+      )
+    );
+  }
+
+  /**
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
+   *
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
+   */
+  classifyTx(tx: ArrayBuffer): ResolutionLike | undefined /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeTransactionParseError.lift.bind(
+        FfiConverterTypeTransactionParseError
+      ),
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_classify_tx(
+          uniffiTypeWantsOutputsObjectFactory.clonePointer(this),
+          FfiConverterArrayBuffer.lower(tx, nativeModule().rustbuffer_alloc),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterOptionalTypeResolution.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike {
+    return FfiConverterTypeCloseTransition.lift(
+      uniffiCaller.rustCall(
+        /*caller:*/ (callStatus) => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_close_session(
+            uniffiTypeWantsOutputsObjectFactory.clonePointer(this),
+            FfiConverterTypeResolution.lower(
+              resolution,
+              nativeModule().rustbuffer_alloc
+            ),
             callStatus
           );
         },
@@ -9458,33 +10067,6 @@ export class WantsOutputs
   }
 
   /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
-   *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
-   */
-  proposalTxidIsStable(): boolean {
-    return FfiConverterBool.lift(
-      uniffiCaller.rustCall(
-        /*caller:*/ (callStatus) => {
-          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_wantsoutputs_proposal_txid_is_stable(
-            uniffiTypeWantsOutputsObjectFactory.clonePointer(this),
-            callStatus
-          );
-        },
-        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-      )
-    );
-  }
-
-  /**
    * Replace all receiver outputs with the provided `replacement_outputs`,
    * and set up the `drain_script` as the receiver-owned output whose value
    * may be adjusted based on modifications in subsequent states.
@@ -9521,6 +10103,9 @@ export class WantsOutputs
 
   /**
    * Substitute the receiver output script with the provided script.
+   *
+   * If `output_script` is not owned by the receiver's wallet, watch it to
+   * find the Payjoin proposal when it settles.
    *
    * Returns an updated [`WantsOutputs`] with the substituted output.
    */
@@ -10151,6 +10736,41 @@ export interface OutputsUnknownLike {
    */
   cancel(): CancelTransitionLike;
   /**
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
+   *
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
+   */
+  classifyTx(tx: ArrayBuffer): /*throws*/ ResolutionLike | undefined;
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike;
+  /**
    * Identify which outputs in the original transaction belong to the receiver
    * and ensure at least one output pays the receiver.
    *
@@ -10167,20 +10787,6 @@ export interface OutputsUnknownLike {
    * and passed to [`OutputsUnknown::apply_outputs_owned_checklist`].
    */
   outputsOwnedChecklist(): Array<OutputOwnedChecklistItemLike>;
-  /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
-   *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
-   */
-  proposalTxidIsStable(): boolean;
 }
 /**
  * @deprecated Use `OutputsUnknownLike` instead.
@@ -10262,6 +10868,78 @@ export class OutputsUnknown
   }
 
   /**
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
+   *
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
+   */
+  classifyTx(tx: ArrayBuffer): ResolutionLike | undefined /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeTransactionParseError.lift.bind(
+        FfiConverterTypeTransactionParseError
+      ),
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_outputsunknown_classify_tx(
+          uniffiTypeOutputsUnknownObjectFactory.clonePointer(this),
+          FfiConverterArrayBuffer.lower(tx, nativeModule().rustbuffer_alloc),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterOptionalTypeResolution.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike {
+    return FfiConverterTypeCloseTransition.lift(
+      uniffiCaller.rustCall(
+        /*caller:*/ (callStatus) => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_outputsunknown_close_session(
+            uniffiTypeOutputsUnknownObjectFactory.clonePointer(this),
+            FfiConverterTypeResolution.lower(
+              resolution,
+              nativeModule().rustbuffer_alloc
+            ),
+            callStatus
+          );
+        },
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+      )
+    );
+  }
+
+  /**
    * Identify which outputs in the original transaction belong to the receiver
    * and ensure at least one output pays the receiver.
    *
@@ -10309,33 +10987,6 @@ export class OutputsUnknown
     } finally {
       nativeModule().rustbuffer_free(__rb);
     }
-  }
-
-  /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
-   *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
-   */
-  proposalTxidIsStable(): boolean {
-    return FfiConverterBool.lift(
-      uniffiCaller.rustCall(
-        /*caller:*/ (callStatus) => {
-          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_outputsunknown_proposal_txid_is_stable(
-            uniffiTypeOutputsUnknownObjectFactory.clonePointer(this),
-            callStatus
-          );
-        },
-        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-      )
-    );
   }
 
   uniffiDestroy(): void {
@@ -10949,26 +11600,47 @@ export interface MaybeInputsSeenLike {
     isKnown: IsOutputKnown
   ): MaybeInputsSeenTransitionLike;
   /**
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
+   *
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
+   */
+  classifyTx(tx: ArrayBuffer): /*throws*/ ResolutionLike | undefined;
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike;
+  /**
    * Get the inputs seen checklist for external outpoint seen verification.
    *
    * Each item can be marked with the result via [`InputSeenChecklistItem::mark`]
    * and passed to [`MaybeInputsSeen::apply_inputs_seen_checklist`].
    */
   inputsSeenChecklist(): Array<InputSeenChecklistItemLike>;
-  /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
-   *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
-   */
-  proposalTxidIsStable(): boolean;
 }
 /**
  * @deprecated Use `MaybeInputsSeenLike` instead.
@@ -11072,6 +11744,78 @@ export class MaybeInputsSeen
   }
 
   /**
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
+   *
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
+   */
+  classifyTx(tx: ArrayBuffer): ResolutionLike | undefined /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeTransactionParseError.lift.bind(
+        FfiConverterTypeTransactionParseError
+      ),
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseen_classify_tx(
+          uniffiTypeMaybeInputsSeenObjectFactory.clonePointer(this),
+          FfiConverterArrayBuffer.lower(tx, nativeModule().rustbuffer_alloc),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterOptionalTypeResolution.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike {
+    return FfiConverterTypeCloseTransition.lift(
+      uniffiCaller.rustCall(
+        /*caller:*/ (callStatus) => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseen_close_session(
+            uniffiTypeMaybeInputsSeenObjectFactory.clonePointer(this),
+            FfiConverterTypeResolution.lower(
+              resolution,
+              nativeModule().rustbuffer_alloc
+            ),
+            callStatus
+          );
+        },
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+      )
+    );
+  }
+
+  /**
    * Get the inputs seen checklist for external outpoint seen verification.
    *
    * Each item can be marked with the result via [`InputSeenChecklistItem::mark`]
@@ -11092,33 +11836,6 @@ export class MaybeInputsSeen
     } finally {
       nativeModule().rustbuffer_free(__rb);
     }
-  }
-
-  /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
-   *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
-   */
-  proposalTxidIsStable(): boolean {
-    return FfiConverterBool.lift(
-      uniffiCaller.rustCall(
-        /*caller:*/ (callStatus) => {
-          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsseen_proposal_txid_is_stable(
-            uniffiTypeMaybeInputsSeenObjectFactory.clonePointer(this),
-            callStatus
-          );
-        },
-        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-      )
-    );
   }
 
   uniffiDestroy(): void {
@@ -11746,6 +12463,45 @@ export interface MaybeInputsOwnedLike {
    */
   checkInputsNotOwned(isOwned: IsInputOwned): MaybeInputsOwnedTransitionLike;
   /**
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
+   *
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
+   */
+  classifyTx(tx: ArrayBuffer): /*throws*/ ResolutionLike | undefined;
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike;
+  /**
+   * Deprecated since payjoin 1.3.0: cancel the session when the payjoin
+   * fails and broadcast the `fallback_tx` of the resulting `ReceiverPendingFallback`
+   * instead.
+   *
    * Extract the transaction from the Original PSBT for scheduling broadcast as a
    * fallback in case the payjoin does not complete.
    *
@@ -11759,20 +12515,6 @@ export interface MaybeInputsOwnedLike {
    * and passed to [`MaybeInputsOwned::apply_inputs_owned_checklist`].
    */
   inputsOwnedChecklist(): Array<InputOwnedChecklistItemLike>;
-  /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
-   *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
-   */
-  proposalTxidIsStable(): boolean;
 }
 /**
  * @deprecated Use `MaybeInputsOwnedLike` instead.
@@ -11873,6 +12615,82 @@ export class MaybeInputsOwned
   }
 
   /**
+   * Classify a consensus-encoded transaction against this session's
+   * Payjoin proposal and fallback transaction.
+   *
+   * Call this with each transaction the wallet receives. Signatures
+   * are not verified, so pass only transactions seen on the network.
+   * If several transactions spend the sender's inputs, classify the
+   * one with the most confirmations.
+   *
+   * Returns a [`Resolution`] holding the classification of `tx`,
+   * read with [`resolved_by`](Resolution::resolved_by), if it
+   * spends any of the sender's original inputs, or `None` if it
+   * spends none of them. Pass the [`Resolution`] to
+   * [`close_session`](Self::close_session) once `tx` has enough
+   * confirmations to close the session with finality.
+   */
+  classifyTx(tx: ArrayBuffer): ResolutionLike | undefined /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeTransactionParseError.lift.bind(
+        FfiConverterTypeTransactionParseError
+      ),
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_classify_tx(
+          uniffiTypeMaybeInputsOwnedObjectFactory.clonePointer(this),
+          FfiConverterArrayBuffer.lower(tx, nativeModule().rustbuffer_alloc),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterOptionalTypeResolution.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  /**
+   * Close the Payjoin session.
+   *
+   * Call this with the [`Resolution`] returned by
+   * [`classify_tx`](Self::classify_tx) once its transaction has
+   * enough confirmations.
+   *
+   * The recorded [`ReceiverSessionOutcome`] says whether the receiver
+   * completed its side of the Payjoin protocol and sent the Payjoin
+   * proposal, not which transaction resolved the session. It is
+   * `PayjoinProposalSent` if the proposal was posted or the Payjoin
+   * resolved the session, and `Aborted` otherwise. The session does
+   * not persist the [`ResolvedBy`] classification.
+   *
+   * Returns a [`CloseTransition`] that, once persisted, closes the
+   * receiver session.
+   */
+  closeSession(resolution: ResolutionLike): CloseTransitionLike {
+    return FfiConverterTypeCloseTransition.lift(
+      uniffiCaller.rustCall(
+        /*caller:*/ (callStatus) => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_close_session(
+            uniffiTypeMaybeInputsOwnedObjectFactory.clonePointer(this),
+            FfiConverterTypeResolution.lower(
+              resolution,
+              nativeModule().rustbuffer_alloc
+            ),
+            callStatus
+          );
+        },
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+      )
+    );
+  }
+
+  /**
+   * Deprecated since payjoin 1.3.0: cancel the session when the payjoin
+   * fails and broadcast the `fallback_tx` of the resulting `ReceiverPendingFallback`
+   * instead.
+   *
    * Extract the transaction from the Original PSBT for scheduling broadcast as a
    * fallback in case the payjoin does not complete.
    *
@@ -11916,33 +12734,6 @@ export class MaybeInputsOwned
     } finally {
       nativeModule().rustbuffer_free(__rb);
     }
-  }
-
-  /**
-   * Whether the payjoin proposal's transaction ID is knowable in advance.
-   *
-   * If every sender input is native SegWit (empty script_sig), the
-   * transaction ID computed from the unsigned proposal remains valid once
-   * the sender re-signs, so the receiver can record it (e.g. to reconcile
-   * an incoming payment) and monitor the network for it. If any sender
-   * input finalizes with a non-empty script_sig — legacy inputs, but also
-   * P2SH-wrapped SegWit — the sender's final script_sig changes the
-   * transaction ID: any ID derived from the proposal before the sender
-   * signs will never appear on the network, and monitoring concludes the
-   * session without checking.
-   */
-  proposalTxidIsStable(): boolean {
-    return FfiConverterBool.lift(
-      uniffiCaller.rustCall(
-        /*caller:*/ (callStatus) => {
-          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_proposal_txid_is_stable(
-            uniffiTypeMaybeInputsOwnedObjectFactory.clonePointer(this),
-            callStatus
-          );
-        },
-        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-      )
-    );
   }
 
   uniffiDestroy(): void {
@@ -13785,7 +14576,7 @@ export enum InputPairError_Tags {
   InvalidOutPoint = "InvalidOutPoint",
   InvalidPsbtInput = "InvalidPsbtInput",
   FfiValidation = "FfiValidation",
-  InvalidTransaction = "InvalidTransaction",
+  TransactionDecode = "TransactionDecode",
 }
 /**
  * Error constructing an [`InputPair`](crate::InputPair).
@@ -13907,41 +14698,43 @@ export const InputPairError = (() => {
     }
   }
 
-  type InvalidTransaction__interface = {
-    tag: InputPairError_Tags.InvalidTransaction;
-    inner: Readonly<[string]>;
+  type TransactionDecode__interface = {
+    tag: InputPairError_Tags.TransactionDecode;
+    inner: Readonly<[TransactionParseError]>;
   };
   /**
    * Provided transaction could not be consensus decoded.
    */
-  class InvalidTransaction_
+  class TransactionDecode_
     extends UniffiError
-    implements InvalidTransaction__interface
+    implements TransactionDecode__interface
   {
     /**
      * @private
      * This field is private and should not be used, use `tag` instead.
      */
     readonly [uniffiTypeNameSymbol] = "InputPairError";
-    readonly tag = InputPairError_Tags.InvalidTransaction;
-    readonly inner: Readonly<[string]>;
-    constructor(v0: string) {
-      super("InputPairError", "InvalidTransaction");
+    readonly tag = InputPairError_Tags.TransactionDecode;
+    readonly inner: Readonly<[TransactionParseError]>;
+    constructor(v0: TransactionParseError) {
+      super("InputPairError", "TransactionDecode");
 
       this.inner = Object.freeze([v0]);
     }
-    static new(v0: string): InvalidTransaction_ {
-      return new InvalidTransaction_(v0);
+    static new(v0: TransactionParseError): TransactionDecode_ {
+      return new TransactionDecode_(v0);
     }
 
-    static instanceOf(obj: any): obj is InvalidTransaction_ {
-      return obj.tag === InputPairError_Tags.InvalidTransaction;
+    static instanceOf(obj: any): obj is TransactionDecode_ {
+      return obj.tag === InputPairError_Tags.TransactionDecode;
     }
-    static hasInner(obj: any): obj is InvalidTransaction_ {
-      return InvalidTransaction_.instanceOf(obj);
+    static hasInner(obj: any): obj is TransactionDecode_ {
+      return TransactionDecode_.instanceOf(obj);
     }
 
-    static getInner(obj: InvalidTransaction_): Readonly<[string]> {
+    static getInner(
+      obj: TransactionDecode_
+    ): Readonly<[TransactionParseError]> {
       return obj.inner;
     }
   }
@@ -13955,7 +14748,7 @@ export const InputPairError = (() => {
     InvalidOutPoint: InvalidOutPoint_,
     InvalidPsbtInput: InvalidPsbtInput_,
     FfiValidation: FfiValidation_,
-    InvalidTransaction: InvalidTransaction_,
+    TransactionDecode: TransactionDecode_,
   });
 })();
 /**
@@ -13966,7 +14759,7 @@ export type InputPairError = InstanceType<
     | "InvalidOutPoint"
     | "InvalidPsbtInput"
     | "FfiValidation"
-    | "InvalidTransaction"]
+    | "TransactionDecode"]
 >;
 
 // FfiConverter for enum InputPairError
@@ -13989,8 +14782,8 @@ const FfiConverterTypeInputPairError = (() => {
             FfiConverterTypeFfiValidationError.readFromCursor(c)
           );
         case 4:
-          return new InputPairError.InvalidTransaction(
-            FfiConverterString.readFromCursor(c)
+          return new InputPairError.TransactionDecode(
+            FfiConverterTypeTransactionParseError.readFromCursor(c)
           );
         default:
           throw new UniffiInternalError.UnexpectedEnumCase();
@@ -14017,10 +14810,10 @@ const FfiConverterTypeInputPairError = (() => {
           FfiConverterTypeFfiValidationError.writeIntoCursor(inner[0], c);
           return;
         }
-        case InputPairError_Tags.InvalidTransaction: {
+        case InputPairError_Tags.TransactionDecode: {
           c.writeI32(4);
           const inner = value.inner;
-          FfiConverterString.writeIntoCursor(inner[0], c);
+          FfiConverterTypeTransactionParseError.writeIntoCursor(inner[0], c);
           return;
         }
         default:
@@ -14049,10 +14842,12 @@ const FfiConverterTypeInputPairError = (() => {
           size += FfiConverterTypeFfiValidationError.allocationSize(inner[0]);
           return size;
         }
-        case InputPairError_Tags.InvalidTransaction: {
+        case InputPairError_Tags.TransactionDecode: {
           const inner = value.inner;
           let size = 4;
-          size += FfiConverterString.allocationSize(inner[0]);
+          size += FfiConverterTypeTransactionParseError.allocationSize(
+            inner[0]
+          );
           return size;
         }
         default:
@@ -23680,6 +24475,11 @@ const FfiConverterSequenceTypeMarkedOutputOwnedChecklistItem =
 const FfiConverterOptionalTypeReceiverPendingFallback =
   new FfiConverterOptional(FfiConverterTypeReceiverPendingFallback);
 
+// FfiConverter for ResolutionLike | undefined
+const FfiConverterOptionalTypeResolution = new FfiConverterOptional(
+  FfiConverterTypeResolution
+);
+
 // FfiConverter for Array<InputPairLike>
 const FfiConverterSequenceTypeInputPair = new FfiConverterArray(
   FfiConverterTypeInputPair
@@ -23736,6 +24536,22 @@ function uniffiEnsureInitialized() {
     throw new UniffiInternalError.ContractVersionMismatch(
       scaffoldingContractVersion,
       bindingsContractVersion
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_func_classify_receiver_tx() !==
+    2684
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_func_classify_receiver_tx"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_func_close_receiver_session() !==
+    44362
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_func_close_receiver_session"
     );
   }
   if (
@@ -23856,6 +24672,22 @@ function uniffiEnsureInitialized() {
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_canceltransition_save_async"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_closetransition_save() !==
+    34457
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_closetransition_save"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_closetransition_save_async() !==
+    64024
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_closetransition_save_async"
     );
   }
   if (
@@ -24219,8 +25051,24 @@ function uniffiEnsureInitialized() {
     );
   }
   if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_classify_tx() !==
+    35447
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_maybeinputsowned_classify_tx"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_close_session() !==
+    13076
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_maybeinputsowned_close_session"
+    );
+  }
+  if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_extract_tx_to_schedule_broadcast() !==
-    5064
+    3567
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_maybeinputsowned_extract_tx_to_schedule_broadcast"
@@ -24232,14 +25080,6 @@ function uniffiEnsureInitialized() {
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_maybeinputsowned_inputs_owned_checklist"
-    );
-  }
-  if (
-    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_proposal_txid_is_stable() !==
-    26719
-  ) {
-    throw new UniffiInternalError.ApiChecksumMismatch(
-      "uniffi_payjoin_ffi_checksum_method_maybeinputsowned_proposal_txid_is_stable"
     );
   }
   if (
@@ -24283,19 +25123,27 @@ function uniffiEnsureInitialized() {
     );
   }
   if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_classify_tx() !==
+    55485
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_maybeinputsseen_classify_tx"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_close_session() !==
+    19804
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_maybeinputsseen_close_session"
+    );
+  }
+  if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_inputs_seen_checklist() !==
     1492
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_maybeinputsseen_inputs_seen_checklist"
-    );
-  }
-  if (
-    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsseen_proposal_txid_is_stable() !==
-    32136
-  ) {
-    throw new UniffiInternalError.ApiChecksumMismatch(
-      "uniffi_payjoin_ffi_checksum_method_maybeinputsseen_proposal_txid_is_stable"
     );
   }
   if (
@@ -24323,35 +25171,19 @@ function uniffiEnsureInitialized() {
     );
   }
   if (
-    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_monitor_check_for_transaction() !==
-    2134
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_monitor_classify_tx() !==
+    22717
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
-      "uniffi_payjoin_ffi_checksum_method_monitor_check_for_transaction"
+      "uniffi_payjoin_ffi_checksum_method_monitor_classify_tx"
     );
   }
   if (
-    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_monitor_proposal_txid_is_stable() !==
-    33839
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_monitor_close_session() !==
+    1292
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
-      "uniffi_payjoin_ffi_checksum_method_monitor_proposal_txid_is_stable"
-    );
-  }
-  if (
-    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_monitortransition_save() !==
-    12399
-  ) {
-    throw new UniffiInternalError.ApiChecksumMismatch(
-      "uniffi_payjoin_ffi_checksum_method_monitortransition_save"
-    );
-  }
-  if (
-    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_monitortransition_save_async() !==
-    62477
-  ) {
-    throw new UniffiInternalError.ApiChecksumMismatch(
-      "uniffi_payjoin_ffi_checksum_method_monitortransition_save_async"
+      "uniffi_payjoin_ffi_checksum_method_monitor_close_session"
     );
   }
   if (
@@ -24395,6 +25227,22 @@ function uniffiEnsureInitialized() {
     );
   }
   if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_classify_tx() !==
+    25028
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_outputsunknown_classify_tx"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_close_session() !==
+    48460
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_outputsunknown_close_session"
+    );
+  }
+  if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_identify_receiver_outputs() !==
     1009
   ) {
@@ -24408,14 +25256,6 @@ function uniffiEnsureInitialized() {
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_outputsunknown_outputs_owned_checklist"
-    );
-  }
-  if (
-    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_outputsunknown_proposal_txid_is_stable() !==
-    11343
-  ) {
-    throw new UniffiInternalError.ApiChecksumMismatch(
-      "uniffi_payjoin_ffi_checksum_method_outputsunknown_proposal_txid_is_stable"
     );
   }
   if (
@@ -24443,6 +25283,22 @@ function uniffiEnsureInitialized() {
     );
   }
   if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_classify_tx() !==
+    21926
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_payjoinproposal_classify_tx"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_close_session() !==
+    7688
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_payjoinproposal_close_session"
+    );
+  }
+  if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_create_post_request() !==
     35676
   ) {
@@ -24456,14 +25312,6 @@ function uniffiEnsureInitialized() {
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_payjoinproposal_process_response"
-    );
-  }
-  if (
-    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_payjoinproposal_proposal_txid_is_stable() !==
-    52353
-  ) {
-    throw new UniffiInternalError.ApiChecksumMismatch(
-      "uniffi_payjoin_ffi_checksum_method_payjoinproposal_proposal_txid_is_stable"
     );
   }
   if (
@@ -24611,6 +25459,22 @@ function uniffiEnsureInitialized() {
     );
   }
   if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_classify_tx() !==
+    26694
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_provisionalproposal_classify_tx"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_close_session() !==
+    43255
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_provisionalproposal_close_session"
+    );
+  }
+  if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_finalize_proposal() !==
     61267
   ) {
@@ -24624,14 +25488,6 @@ function uniffiEnsureInitialized() {
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_provisionalproposal_finalize_signed_proposal"
-    );
-  }
-  if (
-    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_proposal_txid_is_stable() !==
-    42703
-  ) {
-    throw new UniffiInternalError.ApiChecksumMismatch(
-      "uniffi_payjoin_ffi_checksum_method_provisionalproposal_proposal_txid_is_stable"
     );
   }
   if (
@@ -24784,6 +25640,14 @@ function uniffiEnsureInitialized() {
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_replayresult_state"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_resolution_resolved_by() !==
+    48999
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_resolution_resolved_by"
     );
   }
   if (
@@ -24947,14 +25811,6 @@ function uniffiEnsureInitialized() {
     );
   }
   if (
-    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_transactionfinder_callback() !==
-    45586
-  ) {
-    throw new UniffiInternalError.ApiChecksumMismatch(
-      "uniffi_payjoin_ffi_checksum_method_transactionfinder_callback"
-    );
-  }
-  if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_uncheckedoriginalpayload_apply_broadcast_suitability() !==
     19608
   ) {
@@ -25113,11 +25969,19 @@ function uniffiEnsureInitialized() {
     );
   }
   if (
-    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_proposal_txid_is_stable() !==
-    479
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_classify_tx() !==
+    52742
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
-      "uniffi_payjoin_ffi_checksum_method_wantsfeerange_proposal_txid_is_stable"
+      "uniffi_payjoin_ffi_checksum_method_wantsfeerange_classify_tx"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_close_session() !==
+    22731
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_wantsfeerange_close_session"
     );
   }
   if (
@@ -25145,6 +26009,22 @@ function uniffiEnsureInitialized() {
     );
   }
   if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_classify_tx() !==
+    3367
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_wantsinputs_classify_tx"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_close_session() !==
+    44923
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_wantsinputs_close_session"
+    );
+  }
+  if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_commit_inputs() !==
     52622
   ) {
@@ -25158,14 +26038,6 @@ function uniffiEnsureInitialized() {
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_wantsinputs_contribute_inputs"
-    );
-  }
-  if (
-    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_wantsinputs_proposal_txid_is_stable() !==
-    11272
-  ) {
-    throw new UniffiInternalError.ApiChecksumMismatch(
-      "uniffi_payjoin_ffi_checksum_method_wantsinputs_proposal_txid_is_stable"
     );
   }
   if (
@@ -25201,6 +26073,22 @@ function uniffiEnsureInitialized() {
     );
   }
   if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_classify_tx() !==
+    34165
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_wantsoutputs_classify_tx"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_close_session() !==
+    25197
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_wantsoutputs_close_session"
+    );
+  }
+  if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_commit_outputs() !==
     49982
   ) {
@@ -25217,14 +26105,6 @@ function uniffiEnsureInitialized() {
     );
   }
   if (
-    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_proposal_txid_is_stable() !==
-    65365
-  ) {
-    throw new UniffiInternalError.ApiChecksumMismatch(
-      "uniffi_payjoin_ffi_checksum_method_wantsoutputs_proposal_txid_is_stable"
-    );
-  }
-  if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_replace_receiver_outputs() !==
     58770
   ) {
@@ -25234,7 +26114,7 @@ function uniffiEnsureInitialized() {
   }
   if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_wantsoutputs_substitute_receiver_script() !==
-    39117
+    31674
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_wantsoutputs_substitute_receiver_script"
@@ -25308,7 +26188,6 @@ function uniffiEnsureInitialized() {
   uniffiCallbackInterfaceJsonReceiverSessionPersister.register();
   uniffiCallbackInterfaceJsonReceiverSessionPersisterAsync.register();
   uniffiCallbackInterfaceProcessPsbt.register();
-  uniffiCallbackInterfaceTransactionFinder.register();
   uniffiCallbackInterfaceIsScriptOwned.register();
   uniffiCallbackInterfaceIsOutputKnown.register();
   uniffiCallbackInterfaceIsInputOwned.register();
@@ -25328,6 +26207,7 @@ export default Object.freeze({
     FfiConverterTypeCanBroadcast,
     FfiConverterTypeCancelTransition,
     FfiConverterTypeClientResponse,
+    FfiConverterTypeCloseTransition,
     FfiConverterTypeCoinSelectionError,
     FfiConverterTypeCoinSelectionError__as_error,
     FfiConverterTypeCreateRequestError,
@@ -25374,7 +26254,6 @@ export default Object.freeze({
     FfiConverterTypeMaybeInputsSeen,
     FfiConverterTypeMaybeInputsSeenTransition,
     FfiConverterTypeMonitor,
-    FfiConverterTypeMonitorTransition,
     FfiConverterTypeOhttpError,
     FfiConverterTypeOhttpError__as_error,
     FfiConverterTypeOhttpKeys,
@@ -25421,6 +26300,8 @@ export default Object.freeze({
     FfiConverterTypeRequestOhttpContext,
     FfiConverterTypeRequestResponse,
     FfiConverterTypeRequestV1Context,
+    FfiConverterTypeResolution,
+    FfiConverterTypeResolvedBy,
     FfiConverterTypeResponseError,
     FfiConverterTypeSendSession,
     FfiConverterTypeSenderBuilder,
@@ -25439,7 +26320,7 @@ export default Object.freeze({
     FfiConverterTypeSerdeJsonError,
     FfiConverterTypeSerdeJsonError__as_error,
     FfiConverterTypeSessionError,
-    FfiConverterTypeTransactionFinder,
+    FfiConverterTypeTransactionParseError,
     FfiConverterTypeTxIn,
     FfiConverterTypeTxOut,
     FfiConverterTypeUncheckedOriginalPayload,

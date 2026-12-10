@@ -19,9 +19,9 @@ doctest = false
 #
 # NOTE: payjoin-ffi is NOT published to crates.io; upstream ships it only as
 # the source of the Python / JavaScript / C# / Dart packages. So we pin an
-# exact commit for reproducibility. This rev is the `payjoin-ffi-0.25.0`
-# release tag, where payjoin-ffi declares `payjoin = "1.2.0"`.
-payjoin-ffi = { git = "https://github.com/payjoin/rust-payjoin.git", rev = "13f9f82acfa7f38a00a801617a8e462eac08510c" }
+# exact commit for reproducibility. This rev is the `payjoin-ffi-0.26.0`
+# release tag, where payjoin-ffi declares `payjoin = "1.3.0"`.
+payjoin-ffi = { git = "https://github.com/payjoin/rust-payjoin.git", rev = "dfe8864d90cb6179c815c87717365665445e7e0f" }
 
 # The `io` feature adds fetch_ohttp_keys(), which needs an HTTP CONNECT
 # proxy to keep the client IP off the payjoin directory. RN's fetch/XHR
@@ -30,12 +30,12 @@ payjoin-ffi = { git = "https://github.com/payjoin/rust-payjoin.git", rev = "13f9
 # Taken from crates.io. Through the release candidates payjoin-ffi was
 # developed against an in-tree `payjoin` that had no published counterpart, so
 # this had to be git-pinned and redirected with a `[patch.crates-io]` to keep
-# wrapper and core on one crate instance. `payjoin 1.2.0` is published and is
+# wrapper and core on one crate instance. `payjoin 1.3.0` is published and is
 # exactly what payjoin-ffi asks for at the pinned rev, so both now resolve to
 # the same crates.io release with no patch.
-payjoin = { version = "1.2.0", features = ["v1", "v2", "io"] }
+payjoin = { version = "1.3.0", features = ["v1", "v2", "io"] }
 
-# Must match the uniffi version used by payjoin-ffi 0.25.0.
+# Must match the uniffi version used by payjoin-ffi 0.26.0.
 uniffi = { version = "=0.31.2", features = ["tokio"] }
 
 # The offline (out-of-band) receiver primitives in `manual.rs` build PSBTs and
