@@ -5,3 +5,12 @@ rustflags = [
   "-C", "link-arg=-z",
   "-C", "link-arg=common-page-size=16384",
 ]
+
+# rustc defaults aarch64-apple-ios to iOS 10, but aws-lc-sys (pulled in by
+# payjoin's `io` feature) compiles its C for the SDK's version. The device link
+# then fails on `___chkstk_darwin`, which only exists from iOS 13. 13.4 is what
+# the podspec's `min_ios_version_supported` resolves to on React Native 0.74, the
+# oldest version we support. An IPHONEOS_DEPLOYMENT_TARGET already in the
+# environment wins.
+[env]
+IPHONEOS_DEPLOYMENT_TARGET = "13.4"

@@ -132,7 +132,6 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_check_inputs_not_owned(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
-    jsi::Value cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_extract_tx_to_schedule_broadcast(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_maybeinputsowned_inputs_owned_checklist(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_clone_maybeinputsownedtransition(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_free_maybeinputsownedtransition(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -187,6 +186,10 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_payjoin_ffi_fn_free_pendingfallbacktransition(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_pendingfallbacktransition_save(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_pendingfallbacktransition_save_async(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_clone_pqreceiverbuilder(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_free_pqreceiverbuilder(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_method_pqreceiverbuilder_create_key_request(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_method_pqreceiverbuilder_process_key_response(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_clone_processpsbt(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_free_processpsbt(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_init_callback_vtable_processpsbt(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -210,6 +213,7 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_receiverbuilder_with_amount(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_receiverbuilder_with_expiration(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_receiverbuilder_with_max_fee_rate(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_method_receiverbuilder_with_post_quantum(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_clone_receiverpendingfallback(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_free_receiverpendingfallback(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_receiverpendingfallback_close(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -303,6 +307,7 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_outputsubstitutionprotocolerror_uniffi_trait_display(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_clone_protocolerror(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_free_protocolerror(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_method_protocolerror_is_ohttp_decapsulation_failure(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_protocolerror_uniffi_trait_debug(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_protocolerror_uniffi_trait_display(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_clone_psbtinputerror(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -355,6 +360,12 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_payjoin_ffi_fn_free_pollingforproposaltransition(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_pollingforproposaltransition_save(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_pollingforproposaltransition_save_async(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_clone_pqkeyfetch(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_free_pqkeyfetch(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_method_pqkeyfetch_create_request(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_method_pqkeyfetch_process_response(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_clone_pqkeys(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_free_pqkeys(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_clone_senderbuilder(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_free_senderbuilder(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_constructor_senderbuilder_new(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -362,6 +373,7 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_senderbuilder_build_non_incentivizing(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_senderbuilder_build_recommended(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_senderbuilder_build_with_additional_fee(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_method_senderbuilder_with_pq_keys(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_clone_sendercanceltransition(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_free_sendercanceltransition(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_sendercanceltransition_save(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -415,6 +427,7 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_createrequesterror_uniffi_trait_display(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_clone_decapsulationerror(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_free_decapsulationerror(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_method_decapsulationerror_is_ohttp_decapsulation_failure(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_decapsulationerror_uniffi_trait_debug(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_decapsulationerror_uniffi_trait_display(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_clone_senderreplayerror(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -424,6 +437,7 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_senderreplayerror_uniffi_trait_display(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_clone_validationerror(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_free_validationerror(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_method_validationerror_is_ohttp_decapsulation_failure(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_validationerror_uniffi_trait_debug(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_validationerror_uniffi_trait_display(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_clone_wellknownerror(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -437,6 +451,7 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_pjuri_amount_sats(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_pjuri_as_string(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_pjuri_pj_endpoint(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_fn_method_pjuri_pq_key_fetch(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_method_pjuri_set_amount_sats(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_clone_uri(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_fn_free_uri(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -581,7 +596,6 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_check_inputs_not_owned(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_close_session(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
-    jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_extract_tx_to_schedule_broadcast(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_inputs_owned_checklist(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsownedtransition_save(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_maybeinputsownedtransition_save_async(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -616,6 +630,8 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_payjoinproposaltransition_save_async(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_pendingfallbacktransition_save(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_pendingfallbacktransition_save_async(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_pqreceiverbuilder_create_key_request(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_pqreceiverbuilder_process_key_response(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_processpsbt_callback(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_provisionalproposal_cancel(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_provisionalproposal_classify_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -629,6 +645,7 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_receiverbuilder_with_amount(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_receiverbuilder_with_expiration(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_receiverbuilder_with_max_fee_rate(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_receiverbuilder_with_post_quantum(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_receiverpendingfallback_close(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_receiverpendingfallback_fallback_tx(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_receiversessionevent_to_json(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -668,6 +685,7 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_wantsoutputs_substitute_receiver_script(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_wantsoutputstransition_save(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_wantsoutputstransition_save_async(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_protocolerror_is_ohttp_decapsulation_failure(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_receivercreaterequesterror_is_expired(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_receiverreplayerror_is_expired(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_broadcastedtransition_save(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -686,10 +704,13 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_pollingforproposal_process_response(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_pollingforproposaltransition_save(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_pollingforproposaltransition_save_async(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_pqkeyfetch_create_request(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_pqkeyfetch_process_response(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_senderbuilder_always_disable_output_substitution(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_senderbuilder_build_non_incentivizing(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_senderbuilder_build_recommended(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_senderbuilder_build_with_additional_fee(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_senderbuilder_with_pq_keys(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_sendercanceltransition_save(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_sendercanceltransition_save_async(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_senderpendingfallback_close(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -710,12 +731,15 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_withreplykeytransition_save(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_withreplykeytransition_save_async(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_createrequesterror_is_expired(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_decapsulationerror_is_ohttp_decapsulation_failure(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_senderreplayerror_is_expired(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_validationerror_is_ohttp_decapsulation_failure(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_wellknownerror_code(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_pjuri_address(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_pjuri_amount_sats(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_pjuri_as_string(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_pjuri_pj_endpoint(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_pjuri_pq_key_fetch(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_pjuri_set_amount_sats(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_uri_address(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_payjoin_ffi_checksum_method_uri_amount_sats(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -775,6 +799,7 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_internal_fn_method_payjoinproposal_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_internal_fn_method_payjoinproposaltransition_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_internal_fn_method_pendingfallbacktransition_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_internal_fn_method_pqreceiverbuilder_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_internal_fn_method_processpsbt_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_internal_fn_method_provisionalproposal_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_internal_fn_method_provisionalproposaltransition_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
@@ -811,6 +836,8 @@ class NativePayjoin : public jsi::HostObject {
     jsi::Value cpp_uniffi_internal_fn_method_pjparam_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_internal_fn_method_pollingforproposal_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_internal_fn_method_pollingforproposaltransition_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_internal_fn_method_pqkeyfetch_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
+    jsi::Value cpp_uniffi_internal_fn_method_pqkeys_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_internal_fn_method_senderbuilder_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_internal_fn_method_sendercanceltransition_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
     jsi::Value cpp_uniffi_internal_fn_method_senderpendingfallback_ffi__bless_pointer(jsi::Runtime& rt, const jsi::Value& thisVal, const jsi::Value* args, size_t count);
