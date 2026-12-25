@@ -250,6 +250,11 @@ export function parsePjUri(uri: string | PjUriLike): PjUriLike {
  * `SenderInputError.UnsupportedPjVersion` (check with
  * `SenderInputError.UnsupportedPjVersion.instanceOf(e)`), before anything is
  * persisted or sent. Fall back to a plain transaction in that case.
+ *
+ * This always runs a classic BIP 77 session, even when the URI offers the
+ * post-quantum layer. To use the layer, fetch the receiver's keys with
+ * `parsePjUri(uri).pqKeyFetch()` and drive the session yourself with
+ * `SenderBuilder.withPqKeys`.
  */
 export async function payjoinSend(options: SendOptions): Promise<string> {
   const {
