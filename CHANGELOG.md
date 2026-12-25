@@ -2,6 +2,71 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+Upstream upgrade to `payjoin 1.4.0` (`payjoin-ffi 0.27.0` at rev `e04260e`,
+the `payjoin-ffi-0.27.0` release tag). Adds BIP 77's optional post-quantum
+layer, fixes receiver bugs that could lose funds, and hardens the sender's
+proposal checks. Contains two breaking changes: a method removed from the
+generated receiver API, and stricter URI parsing. The high-level wrapper API is
+source compatible, and sessions saved by 0.8.0 still replay.
+
+### Changed
+
+- Updated `payjoin` to `1.4.0` (from `1.3.0`) and `payjoin-ffi` to `0.27.0`
+  (from `0.26.0` at rev `dfe8864`).
+- **Breaking:** removed `MaybeInputsOwned.extractTxToScheduleBroadcast`,
+  deprecated in 0.8.0. Cancel the session when the payjoin fails and broadcast
+  the `fallbackTx()` of the resulting `ReceiverPendingFallback` instead.
+- **Breaking:** `Uri.parse` (and so `parsePjUri` and `payjoinSend`) follows
+  BIP 321. Parameter keys match in any case, so `PJ=` and `AMOUNT=` are now
+  read instead of ignored, and `req-pj` and `req-pjos` are accepted. Some URIs
+  that parsed before now throw, such as one that repeats `amount`, `label`,
+  `message` or `pop`.
+- `PjUri.asString` on a parsed URI returns it unchanged, keeping parameters
+  payjoin does not read, such as `lightning` or `sp`. `setAmountSats` still
+  rebuilds the URI and drops them.
+- `fetchOhttpKeys` uses `aws-lc-rs` for TLS instead of `ring`. Building the
+  Rust crate from source now needs CMake on some targets. Prebuilt binaries are
+  not affected.
+- iOS binaries are built for iOS 13.4, the minimum of the oldest supported
+  React Native version (0.74).
+
+### Added
+
+- BIP 77's post-quantum layer, for sessions that ask for it.
+  - Receiver: `ReceiverBuilder.withPostQuantum` returns a `PqReceiverBuilder`.
+    Send its `createKeyRequest` and pass the response to `processKeyResponse`,
+    which returns `PqKeyPostStep.Stored`, whose transition you save to start the
+    session, or `Retry`. Such a session still accepts classic BIP 77 senders but
+    refuses BIP 78 (v1) ones.
+  - Sender: `PjUri.pqKeyFetch` returns a `PqKeyFetch` when the URI offers the
+    layer. Send its `createRequest` and pass the response to `processResponse`,
+    which returns `PqKeyFetchStep.Ready`, `Retry` or `UnsupportedSuite`. Pass
+    the `PqKeys` from `Ready` to `SenderBuilder.withPqKeys`. If
+    `processResponse` throws, don't pay the URI as classic BIP 77; only
+    `UnsupportedSuite` allows that.
+  - `payjoinSend` and `payjoinReceive` don't use it. `payjoinSend` pays a URI
+    that offers the layer as classic BIP 77.
+- `isOhttpDecapsulationFailure` on `DecapsulationError`, `ValidationError` and
+  `ProtocolError`. When it returns true the OHTTP relay may have produced the
+  response, so the app can try another relay right away.
+
+### Fixed
+
+- Upstream receiver fixes (`payjoin 1.4.0`): contributing inputs in more than
+  one call no longer loses the later ones to fees, a drain script that a
+  sender output also uses is rejected, and fee calculations return an error
+  instead of overflowing.
+- Upstream sender fixes (`payjoin 1.4.0`): a proposal is rejected when an input
+  the receiver contributed isn't finalized or carries UTXO data that
+  contradicts its outpoint, and fee checks use checked arithmetic.
+- `fetchOhttpKeys` no longer follows a redirect from an `https` directory to an
+  `http` URL, where the OHTTP relay could change the response.
+- A directory response that fails OHTTP decapsulation is now a transient error
+  instead of a fatal one, so a relay can no longer close a sender session or
+  move a receiver session to its fallback.
+
 ## [0.8.0] - 2026-12-10
 
 Upstream upgrade to `payjoin 1.3.0` (`payjoin-ffi 0.26.0` at rev `dfe8864`,
