@@ -1372,7 +1372,14 @@ const FfiConverterTypeWellKnownError = new FfiConverterObject(
 /**
  * Error that may occur when the response from receiver is malformed.
  */
-export interface ValidationErrorLike {}
+export interface ValidationErrorLike {
+  /**
+   * Returns `true` if the directory's response failed OHTTP decapsulation,
+   * or was not the size of an encapsulated response. The OHTTP relay may
+   * have produced such a response, so the error is always transient.
+   */
+  isOhttpDecapsulationFailure(): boolean;
+}
 /**
  * @deprecated Use `ValidationErrorLike` instead.
  */
@@ -1394,6 +1401,25 @@ export class ValidationError
     this[pointerLiteralSymbol] = pointer;
     this[destructorGuardSymbol] =
       uniffiTypeValidationErrorObjectFactory.bless(pointer);
+  }
+
+  /**
+   * Returns `true` if the directory's response failed OHTTP decapsulation,
+   * or was not the size of an encapsulated response. The OHTTP relay may
+   * have produced such a response, so the error is always transient.
+   */
+  isOhttpDecapsulationFailure(): boolean {
+    return FfiConverterBool.lift(
+      uniffiCaller.rustCall(
+        /*caller:*/ (callStatus) => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_validationerror_is_ohttp_decapsulation_failure(
+            uniffiTypeValidationErrorObjectFactory.clonePointer(this),
+            callStatus
+          );
+        },
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+      )
+    );
   }
 
   toString(): string {
@@ -3765,7 +3791,14 @@ const FfiConverterTypeMarkedOutputOwnedChecklistItem = new FfiConverterObject(
  * 4. Provide errors according to BIP-78 JSON error specifications for return
  * after conversion into [`JsonReply`]
  */
-export interface ProtocolErrorLike {}
+export interface ProtocolErrorLike {
+  /**
+   * Returns `true` if the directory's response failed OHTTP decapsulation,
+   * or was not the size of an encapsulated response. The OHTTP relay may
+   * have produced such a response, so the error is always transient.
+   */
+  isOhttpDecapsulationFailure(): boolean;
+}
 /**
  * @deprecated Use `ProtocolErrorLike` instead.
  */
@@ -3795,6 +3828,25 @@ export class ProtocolError
     this[pointerLiteralSymbol] = pointer;
     this[destructorGuardSymbol] =
       uniffiTypeProtocolErrorObjectFactory.bless(pointer);
+  }
+
+  /**
+   * Returns `true` if the directory's response failed OHTTP decapsulation,
+   * or was not the size of an encapsulated response. The OHTTP relay may
+   * have produced such a response, so the error is always transient.
+   */
+  isOhttpDecapsulationFailure(): boolean {
+    return FfiConverterBool.lift(
+      uniffiCaller.rustCall(
+        /*caller:*/ (callStatus) => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_protocolerror_is_ohttp_decapsulation_failure(
+            uniffiTypeProtocolErrorObjectFactory.clonePointer(this),
+            callStatus
+          );
+        },
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+      )
+    );
   }
 
   toString(): string {
@@ -12498,17 +12550,6 @@ export interface MaybeInputsOwnedLike {
    */
   closeSession(resolution: ResolutionLike): CloseTransitionLike;
   /**
-   * Deprecated since payjoin 1.3.0: cancel the session when the payjoin
-   * fails and broadcast the `fallback_tx` of the resulting `ReceiverPendingFallback`
-   * instead.
-   *
-   * Extract the transaction from the Original PSBT for scheduling broadcast as a
-   * fallback in case the payjoin does not complete.
-   *
-   * Returns the consensus-encoded raw transaction bytes.
-   */
-  extractTxToScheduleBroadcast(): ArrayBuffer;
-  /**
    * Get the inputs owned checklist for external ownership verification.
    *
    * Each item can be marked with the result via [`InputOwnedChecklistItem::mark`]
@@ -12684,33 +12725,6 @@ export class MaybeInputsOwned
         /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
       )
     );
-  }
-
-  /**
-   * Deprecated since payjoin 1.3.0: cancel the session when the payjoin
-   * fails and broadcast the `fallback_tx` of the resulting `ReceiverPendingFallback`
-   * instead.
-   *
-   * Extract the transaction from the Original PSBT for scheduling broadcast as a
-   * fallback in case the payjoin does not complete.
-   *
-   * Returns the consensus-encoded raw transaction bytes.
-   */
-  extractTxToScheduleBroadcast(): ArrayBuffer {
-    const __rb: Uint8Array = uniffiCaller.rustCall(
-      /*caller:*/ (callStatus) => {
-        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_extract_tx_to_schedule_broadcast(
-          uniffiTypeMaybeInputsOwnedObjectFactory.clonePointer(this),
-          callStatus
-        );
-      },
-      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-    );
-    try {
-      return FfiConverterArrayBuffer.lift(__rb);
-    } finally {
-      nativeModule().rustbuffer_free(__rb);
-    }
   }
 
   /**
@@ -13202,10 +13216,36 @@ const FfiConverterTypeAssumeInteractiveTransition = new FfiConverterObject(
   uniffiTypeAssumeInteractiveTransitionObjectFactory
 );
 
+/**
+ * Callback that checks whether the Original PSBT's transaction is suitable
+ * for broadcast. It receives the consensus-encoded transaction bytes.
+ *
+ * # Privacy
+ *
+ * Run the broadcast check against a resource you trust with your privacy, for
+ * example your own node with Bitcoin Core's `testmempoolaccept`. Do not send
+ * the transaction to an untrusted backend such as a public block explorer API.
+ * Because the payjoin spends the same sender inputs, the backend can tell
+ * which inputs are the receiver's and how much was paid, which breaks
+ * payjoin's privacy model.
+ */
 export interface CanBroadcast {
   callback(tx: ArrayBuffer): /*throws*/ boolean;
 }
 
+/**
+ * Callback that checks whether the Original PSBT's transaction is suitable
+ * for broadcast. It receives the consensus-encoded transaction bytes.
+ *
+ * # Privacy
+ *
+ * Run the broadcast check against a resource you trust with your privacy, for
+ * example your own node with Bitcoin Core's `testmempoolaccept`. Do not send
+ * the transaction to an untrusted backend such as a public block explorer API.
+ * Because the payjoin spends the same sender inputs, the backend can tell
+ * which inputs are the receiver's and how much was paid, which breaks
+ * payjoin's privacy model.
+ */
 export class CanBroadcastImpl
   extends UniffiAbstractObject
   implements CanBroadcast
@@ -13412,6 +13452,15 @@ export interface UncheckedOriginalPayloadLike {
    *
    * Returns an [`UncheckedOriginalPayloadTransition`] that, once persisted,
    * yields a [`MaybeInputsOwned`] to continue validation.
+   *
+   * # Privacy
+   *
+   * Run the broadcast check against a resource you trust with your privacy, for
+   * example your own node with Bitcoin Core's `testmempoolaccept`. Do not send
+   * the transaction to an untrusted backend such as a public block explorer API.
+   * Because the payjoin spends the same sender inputs, the backend can tell
+   * which inputs are the receiver's and how much was paid, which breaks
+   * payjoin's privacy model.
    */
   checkBroadcastSuitability(
     minFeeRateSatPerKwu: bigint | undefined,
@@ -13423,6 +13472,15 @@ export interface UncheckedOriginalPayloadLike {
    * Submit the result of the check to [`UncheckedOriginalPayload::apply_broadcast_suitability`].
    *
    * Returns the consensus-encoded raw transaction bytes.
+   *
+   * # Privacy
+   *
+   * Run the broadcast check against a resource you trust with your privacy, for
+   * example your own node with Bitcoin Core's `testmempoolaccept`. Do not send
+   * the transaction to an untrusted backend such as a public block explorer API.
+   * Because the payjoin spends the same sender inputs, the backend can tell
+   * which inputs are the receiver's and how much was paid, which breaks
+   * payjoin's privacy model.
    */
   extractTxToCheckBroadcastSuitability(): ArrayBuffer;
 }
@@ -13532,6 +13590,15 @@ export class UncheckedOriginalPayload
    *
    * Returns an [`UncheckedOriginalPayloadTransition`] that, once persisted,
    * yields a [`MaybeInputsOwned`] to continue validation.
+   *
+   * # Privacy
+   *
+   * Run the broadcast check against a resource you trust with your privacy, for
+   * example your own node with Bitcoin Core's `testmempoolaccept`. Do not send
+   * the transaction to an untrusted backend such as a public block explorer API.
+   * Because the payjoin spends the same sender inputs, the backend can tell
+   * which inputs are the receiver's and how much was paid, which breaks
+   * payjoin's privacy model.
    */
   checkBroadcastSuitability(
     minFeeRateSatPerKwu: bigint | undefined,
@@ -13567,6 +13634,15 @@ export class UncheckedOriginalPayload
    * Submit the result of the check to [`UncheckedOriginalPayload::apply_broadcast_suitability`].
    *
    * Returns the consensus-encoded raw transaction bytes.
+   *
+   * # Privacy
+   *
+   * Run the broadcast check against a resource you trust with your privacy, for
+   * example your own node with Bitcoin Core's `testmempoolaccept`. Do not send
+   * the transaction to an untrusted backend such as a public block explorer API.
+   * Because the payjoin spends the same sender inputs, the backend can tell
+   * which inputs are the receiver's and how much was paid, which breaks
+   * payjoin's privacy model.
    */
   extractTxToCheckBroadcastSuitability(): ArrayBuffer {
     const __rb: Uint8Array = uniffiCaller.rustCall(
@@ -13669,6 +13745,1299 @@ const FfiConverterTypeUncheckedOriginalPayload = new FfiConverterObject(
   uniffiTypeUncheckedOriginalPayloadObjectFactory
 );
 
+/**
+ * Error returned when request could not be created.
+ *
+ * This error can currently only happen due to programmer mistake.
+ * `unwrap()`ing it is thus considered OK in Rust but you may achieve nicer message by displaying
+ * it.
+ */
+export interface CreateRequestErrorLike {
+  /**
+   * Returns `true` if the request could not be created because the session
+   * has expired.
+   */
+  isExpired(): boolean;
+}
+/**
+ * @deprecated Use `CreateRequestErrorLike` instead.
+ */
+export type CreateRequestErrorInterface = CreateRequestErrorLike;
+
+/**
+ * Error returned when request could not be created.
+ *
+ * This error can currently only happen due to programmer mistake.
+ * `unwrap()`ing it is thus considered OK in Rust but you may achieve nicer message by displaying
+ * it.
+ */
+export class CreateRequestError
+  extends UniffiAbstractObject
+  implements CreateRequestErrorLike
+{
+  readonly [uniffiTypeNameSymbol] = "CreateRequestError";
+  readonly [destructorGuardSymbol]: UniffiGcObject;
+  readonly [pointerLiteralSymbol]: UniffiHandle;
+  // No primary constructor declared for this class.
+  private constructor(pointer: UniffiHandle) {
+    super();
+    this[pointerLiteralSymbol] = pointer;
+    this[destructorGuardSymbol] =
+      uniffiTypeCreateRequestErrorObjectFactory.bless(pointer);
+  }
+
+  /**
+   * Returns `true` if the request could not be created because the session
+   * has expired.
+   */
+  isExpired(): boolean {
+    return FfiConverterBool.lift(
+      uniffiCaller.rustCall(
+        /*caller:*/ (callStatus) => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_createrequesterror_is_expired(
+            uniffiTypeCreateRequestErrorObjectFactory.clonePointer(this),
+            callStatus
+          );
+        },
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+      )
+    );
+  }
+
+  toString(): string {
+    const __rb: Uint8Array = uniffiCaller.rustCall(
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_createrequesterror_uniffi_trait_display(
+          uniffiTypeCreateRequestErrorObjectFactory.clonePointer(this),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterString.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  toDebugString(): string {
+    const __rb: Uint8Array = uniffiCaller.rustCall(
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_createrequesterror_uniffi_trait_debug(
+          uniffiTypeCreateRequestErrorObjectFactory.clonePointer(this),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterString.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  uniffiDestroy(): void {
+    const ptr = (this as any)[destructorGuardSymbol];
+    if (ptr !== undefined) {
+      const pointer = uniffiTypeCreateRequestErrorObjectFactory.pointer(this);
+      uniffiTypeCreateRequestErrorObjectFactory.freePointer(pointer);
+      uniffiTypeCreateRequestErrorObjectFactory.unbless(ptr);
+      delete (this as any)[destructorGuardSymbol];
+    }
+  }
+
+  static instanceOf(obj_: any): obj_ is CreateRequestError {
+    return uniffiTypeCreateRequestErrorObjectFactory.isConcreteType(obj_);
+  }
+
+  static hasInner(obj_: any): obj_ is UniffiThrownObject<CreateRequestError> {
+    return (
+      UniffiThrownObject.instanceOf(obj_) &&
+      CreateRequestError.instanceOf(obj_.inner)
+    );
+  }
+
+  static getInner(
+    err: UniffiThrownObject<CreateRequestError>
+  ): CreateRequestError {
+    return err.inner;
+  }
+}
+
+const uniffiTypeCreateRequestErrorObjectFactory: UniffiObjectFactory<CreateRequestErrorLike> =
+  (() => {
+    return {
+      create(pointer: UniffiHandle): CreateRequestErrorLike {
+        const instance = Object.create(CreateRequestError.prototype);
+        instance[pointerLiteralSymbol] = pointer;
+        instance[destructorGuardSymbol] = this.bless(pointer);
+        instance[uniffiTypeNameSymbol] = "CreateRequestError";
+        return instance;
+      },
+
+      bless(p: UniffiHandle): UniffiGcObject {
+        return uniffiCaller.rustCall(
+          /*caller:*/ (status) =>
+            nativeModule().ubrn_uniffi_internal_fn_method_createrequesterror_ffi__bless_pointer(
+              p,
+              status
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      unbless(ptr_: UniffiGcObject) {
+        ptr_.markDestroyed();
+      },
+
+      pointer(obj_: CreateRequestErrorLike): UniffiHandle {
+        if ((obj_ as any)[destructorGuardSymbol] === undefined) {
+          throw new UniffiInternalError.UnexpectedNullPointer();
+        }
+        return (obj_ as any)[pointerLiteralSymbol];
+      },
+
+      clonePointer(obj_: CreateRequestErrorLike): UniffiHandle {
+        const pointer = this.pointer(obj_);
+        return uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_clone_createrequesterror(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      freePointer(pointer: UniffiHandle): void {
+        uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_free_createrequesterror(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      isConcreteType(obj_: any): obj_ is CreateRequestErrorLike {
+        return (
+          obj_[destructorGuardSymbol] &&
+          obj_[uniffiTypeNameSymbol] === "CreateRequestError"
+        );
+      },
+    };
+  })();
+const FfiConverterTypeCreateRequestError = new FfiConverterObject(
+  uniffiTypeCreateRequestErrorObjectFactory
+);
+const FfiConverterTypeCreateRequestError__as_error =
+  new FfiConverterObjectAsError(
+    "CreateRequestError",
+    FfiConverterTypeCreateRequestError
+  );
+
+/**
+ * The receiver's post-quantum keys, checked against the URI they were fetched for.
+ *
+ * Pass them to [`SenderBuilder::with_pq_keys`].
+ */
+export interface PqKeysLike {}
+/**
+ * @deprecated Use `PqKeysLike` instead.
+ */
+export type PqKeysInterface = PqKeysLike;
+
+/**
+ * The receiver's post-quantum keys, checked against the URI they were fetched for.
+ *
+ * Pass them to [`SenderBuilder::with_pq_keys`].
+ */
+export class PqKeys extends UniffiAbstractObject implements PqKeysLike {
+  readonly [uniffiTypeNameSymbol] = "PqKeys";
+  readonly [destructorGuardSymbol]: UniffiGcObject;
+  readonly [pointerLiteralSymbol]: UniffiHandle;
+  // No primary constructor declared for this class.
+  private constructor(pointer: UniffiHandle) {
+    super();
+    this[pointerLiteralSymbol] = pointer;
+    this[destructorGuardSymbol] = uniffiTypePqKeysObjectFactory.bless(pointer);
+  }
+
+  uniffiDestroy(): void {
+    const ptr = (this as any)[destructorGuardSymbol];
+    if (ptr !== undefined) {
+      const pointer = uniffiTypePqKeysObjectFactory.pointer(this);
+      uniffiTypePqKeysObjectFactory.freePointer(pointer);
+      uniffiTypePqKeysObjectFactory.unbless(ptr);
+      delete (this as any)[destructorGuardSymbol];
+    }
+  }
+
+  static instanceOf(obj_: any): obj_ is PqKeys {
+    return uniffiTypePqKeysObjectFactory.isConcreteType(obj_);
+  }
+}
+
+const uniffiTypePqKeysObjectFactory: UniffiObjectFactory<PqKeysLike> = (() => {
+  return {
+    create(pointer: UniffiHandle): PqKeysLike {
+      const instance = Object.create(PqKeys.prototype);
+      instance[pointerLiteralSymbol] = pointer;
+      instance[destructorGuardSymbol] = this.bless(pointer);
+      instance[uniffiTypeNameSymbol] = "PqKeys";
+      return instance;
+    },
+
+    bless(p: UniffiHandle): UniffiGcObject {
+      return uniffiCaller.rustCall(
+        /*caller:*/ (status) =>
+          nativeModule().ubrn_uniffi_internal_fn_method_pqkeys_ffi__bless_pointer(
+            p,
+            status
+          ),
+        /*liftString:*/ FfiConverterString.lift
+      );
+    },
+
+    unbless(ptr_: UniffiGcObject) {
+      ptr_.markDestroyed();
+    },
+
+    pointer(obj_: PqKeysLike): UniffiHandle {
+      if ((obj_ as any)[destructorGuardSymbol] === undefined) {
+        throw new UniffiInternalError.UnexpectedNullPointer();
+      }
+      return (obj_ as any)[pointerLiteralSymbol];
+    },
+
+    clonePointer(obj_: PqKeysLike): UniffiHandle {
+      const pointer = this.pointer(obj_);
+      return uniffiCaller.rustCall(
+        /*caller:*/ (callStatus) =>
+          nativeModule().ubrn_uniffi_payjoin_ffi_fn_clone_pqkeys(
+            pointer,
+            callStatus
+          ),
+        /*liftString:*/ FfiConverterString.lift
+      );
+    },
+
+    freePointer(pointer: UniffiHandle): void {
+      uniffiCaller.rustCall(
+        /*caller:*/ (callStatus) =>
+          nativeModule().ubrn_uniffi_payjoin_ffi_fn_free_pqkeys(
+            pointer,
+            callStatus
+          ),
+        /*liftString:*/ FfiConverterString.lift
+      );
+    },
+
+    isConcreteType(obj_: any): obj_ is PqKeysLike {
+      return (
+        obj_[destructorGuardSymbol] && obj_[uniffiTypeNameSymbol] === "PqKeys"
+      );
+    },
+  };
+})();
+const FfiConverterTypePqKeys = new FfiConverterObject(
+  uniffiTypePqKeysObjectFactory
+);
+
+/**
+ * Error returned for v2-specific payload decapsulation errors.
+ */
+export interface DecapsulationErrorLike {
+  /**
+   * Returns `true` if the directory's response failed OHTTP decapsulation,
+   * or was not the size of an encapsulated response. The OHTTP relay may
+   * have produced such a response, so the error is always transient.
+   */
+  isOhttpDecapsulationFailure(): boolean;
+}
+/**
+ * @deprecated Use `DecapsulationErrorLike` instead.
+ */
+export type DecapsulationErrorInterface = DecapsulationErrorLike;
+
+/**
+ * Error returned for v2-specific payload decapsulation errors.
+ */
+export class DecapsulationError
+  extends UniffiAbstractObject
+  implements DecapsulationErrorLike
+{
+  readonly [uniffiTypeNameSymbol] = "DecapsulationError";
+  readonly [destructorGuardSymbol]: UniffiGcObject;
+  readonly [pointerLiteralSymbol]: UniffiHandle;
+  // No primary constructor declared for this class.
+  private constructor(pointer: UniffiHandle) {
+    super();
+    this[pointerLiteralSymbol] = pointer;
+    this[destructorGuardSymbol] =
+      uniffiTypeDecapsulationErrorObjectFactory.bless(pointer);
+  }
+
+  /**
+   * Returns `true` if the directory's response failed OHTTP decapsulation,
+   * or was not the size of an encapsulated response. The OHTTP relay may
+   * have produced such a response, so the error is always transient.
+   */
+  isOhttpDecapsulationFailure(): boolean {
+    return FfiConverterBool.lift(
+      uniffiCaller.rustCall(
+        /*caller:*/ (callStatus) => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_decapsulationerror_is_ohttp_decapsulation_failure(
+            uniffiTypeDecapsulationErrorObjectFactory.clonePointer(this),
+            callStatus
+          );
+        },
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+      )
+    );
+  }
+
+  toString(): string {
+    const __rb: Uint8Array = uniffiCaller.rustCall(
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_decapsulationerror_uniffi_trait_display(
+          uniffiTypeDecapsulationErrorObjectFactory.clonePointer(this),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterString.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  toDebugString(): string {
+    const __rb: Uint8Array = uniffiCaller.rustCall(
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_decapsulationerror_uniffi_trait_debug(
+          uniffiTypeDecapsulationErrorObjectFactory.clonePointer(this),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterString.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  uniffiDestroy(): void {
+    const ptr = (this as any)[destructorGuardSymbol];
+    if (ptr !== undefined) {
+      const pointer = uniffiTypeDecapsulationErrorObjectFactory.pointer(this);
+      uniffiTypeDecapsulationErrorObjectFactory.freePointer(pointer);
+      uniffiTypeDecapsulationErrorObjectFactory.unbless(ptr);
+      delete (this as any)[destructorGuardSymbol];
+    }
+  }
+
+  static instanceOf(obj_: any): obj_ is DecapsulationError {
+    return uniffiTypeDecapsulationErrorObjectFactory.isConcreteType(obj_);
+  }
+}
+
+const uniffiTypeDecapsulationErrorObjectFactory: UniffiObjectFactory<DecapsulationErrorLike> =
+  (() => {
+    return {
+      create(pointer: UniffiHandle): DecapsulationErrorLike {
+        const instance = Object.create(DecapsulationError.prototype);
+        instance[pointerLiteralSymbol] = pointer;
+        instance[destructorGuardSymbol] = this.bless(pointer);
+        instance[uniffiTypeNameSymbol] = "DecapsulationError";
+        return instance;
+      },
+
+      bless(p: UniffiHandle): UniffiGcObject {
+        return uniffiCaller.rustCall(
+          /*caller:*/ (status) =>
+            nativeModule().ubrn_uniffi_internal_fn_method_decapsulationerror_ffi__bless_pointer(
+              p,
+              status
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      unbless(ptr_: UniffiGcObject) {
+        ptr_.markDestroyed();
+      },
+
+      pointer(obj_: DecapsulationErrorLike): UniffiHandle {
+        if ((obj_ as any)[destructorGuardSymbol] === undefined) {
+          throw new UniffiInternalError.UnexpectedNullPointer();
+        }
+        return (obj_ as any)[pointerLiteralSymbol];
+      },
+
+      clonePointer(obj_: DecapsulationErrorLike): UniffiHandle {
+        const pointer = this.pointer(obj_);
+        return uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_clone_decapsulationerror(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      freePointer(pointer: UniffiHandle): void {
+        uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_free_decapsulationerror(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      isConcreteType(obj_: any): obj_ is DecapsulationErrorLike {
+        return (
+          obj_[destructorGuardSymbol] &&
+          obj_[uniffiTypeNameSymbol] === "DecapsulationError"
+        );
+      },
+    };
+  })();
+const FfiConverterTypeDecapsulationError = new FfiConverterObject(
+  uniffiTypeDecapsulationErrorObjectFactory
+);
+
+// Enum: PqKeyFetchStep
+export enum PqKeyFetchStep_Tags {
+  Ready = "Ready",
+  Retry = "Retry",
+  UnsupportedSuite = "UnsupportedSuite",
+}
+/**
+ * The outcome of [`PqKeyFetch::process_response`].
+ */
+export const PqKeyFetchStep = (() => {
+  type Ready__interface = {
+    tag: PqKeyFetchStep_Tags.Ready;
+    inner: Readonly<{ inner: PqKeysLike }>;
+  };
+  /**
+   * The receiver's keys match the URI. Pass them to [`SenderBuilder::with_pq_keys`].
+   */
+  class Ready_ extends UniffiEnum implements Ready__interface {
+    /**
+     * @private
+     * This field is private and should not be used, use `tag` instead.
+     */
+    readonly [uniffiTypeNameSymbol] = "PqKeyFetchStep";
+    readonly tag = PqKeyFetchStep_Tags.Ready;
+    readonly inner: Readonly<{ inner: PqKeysLike }>;
+    constructor(inner: { inner: PqKeysLike }) {
+      super("PqKeyFetchStep", "Ready");
+
+      this.inner = Object.freeze(inner);
+    }
+    static new(inner: { inner: PqKeysLike }): Ready_ {
+      return new Ready_(inner);
+    }
+
+    static instanceOf(obj: any): obj is Ready_ {
+      return obj.tag === PqKeyFetchStep_Tags.Ready;
+    }
+  }
+
+  type Retry__interface = {
+    tag: PqKeyFetchStep_Tags.Retry;
+    inner: Readonly<{ inner: DecapsulationErrorLike }>;
+  };
+  /**
+   * The directory's answer is unusable for now. Ask again with the same [`PqKeyFetch`].
+   */
+  class Retry_ extends UniffiEnum implements Retry__interface {
+    /**
+     * @private
+     * This field is private and should not be used, use `tag` instead.
+     */
+    readonly [uniffiTypeNameSymbol] = "PqKeyFetchStep";
+    readonly tag = PqKeyFetchStep_Tags.Retry;
+    readonly inner: Readonly<{ inner: DecapsulationErrorLike }>;
+    constructor(inner: { inner: DecapsulationErrorLike }) {
+      super("PqKeyFetchStep", "Retry");
+
+      this.inner = Object.freeze(inner);
+    }
+    static new(inner: { inner: DecapsulationErrorLike }): Retry_ {
+      return new Retry_(inner);
+    }
+
+    static instanceOf(obj: any): obj is Retry_ {
+      return obj.tag === PqKeyFetchStep_Tags.Retry;
+    }
+  }
+
+  type UnsupportedSuite__interface = {
+    tag: PqKeyFetchStep_Tags.UnsupportedSuite;
+  };
+  /**
+   * The receiver's keys match the URI but name a suite this library doesn't implement. Only
+   * the receiver could have chosen that suite, so a session built without keys may pay the URI
+   * as classic BIP 77.
+   */
+  class UnsupportedSuite_
+    extends UniffiEnum
+    implements UnsupportedSuite__interface
+  {
+    /**
+     * @private
+     * This field is private and should not be used, use `tag` instead.
+     */
+    readonly [uniffiTypeNameSymbol] = "PqKeyFetchStep";
+    readonly tag = PqKeyFetchStep_Tags.UnsupportedSuite;
+    constructor() {
+      super("PqKeyFetchStep", "UnsupportedSuite");
+    }
+
+    static new(): UnsupportedSuite_ {
+      return new UnsupportedSuite_();
+    }
+
+    static instanceOf(obj: any): obj is UnsupportedSuite_ {
+      return obj.tag === PqKeyFetchStep_Tags.UnsupportedSuite;
+    }
+  }
+
+  function instanceOf(obj: any): obj is PqKeyFetchStep {
+    return obj[uniffiTypeNameSymbol] === "PqKeyFetchStep";
+  }
+
+  return Object.freeze({
+    instanceOf,
+    Ready: Ready_,
+    Retry: Retry_,
+    UnsupportedSuite: UnsupportedSuite_,
+  });
+})();
+/**
+ * The outcome of [`PqKeyFetch::process_response`].
+ */
+export type PqKeyFetchStep = InstanceType<
+  (typeof PqKeyFetchStep)["Ready" | "Retry" | "UnsupportedSuite"]
+>;
+
+// FfiConverter for enum PqKeyFetchStep
+const FfiConverterTypePqKeyFetchStep = (() => {
+  type TypeName = PqKeyFetchStep;
+  class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+    readFromCursor(c: Cursor): TypeName {
+      switch (c.readI32()) {
+        case 1:
+          return new PqKeyFetchStep.Ready({
+            inner: FfiConverterTypePqKeys.readFromCursor(c),
+          });
+        case 2:
+          return new PqKeyFetchStep.Retry({
+            inner: FfiConverterTypeDecapsulationError.readFromCursor(c),
+          });
+        case 3:
+          return new PqKeyFetchStep.UnsupportedSuite();
+        default:
+          throw new UniffiInternalError.UnexpectedEnumCase();
+      }
+    }
+    writeIntoCursor(value: TypeName, c: Cursor): void {
+      switch (value.tag) {
+        case PqKeyFetchStep_Tags.Ready: {
+          c.writeI32(1);
+          const inner = value.inner;
+          FfiConverterTypePqKeys.writeIntoCursor(inner.inner, c);
+          return;
+        }
+        case PqKeyFetchStep_Tags.Retry: {
+          c.writeI32(2);
+          const inner = value.inner;
+          FfiConverterTypeDecapsulationError.writeIntoCursor(inner.inner, c);
+          return;
+        }
+        case PqKeyFetchStep_Tags.UnsupportedSuite: {
+          c.writeI32(3);
+          return;
+        }
+        default:
+          // Throwing from here means that PqKeyFetchStep_Tags hasn't matched an ordinal.
+          throw new UniffiInternalError.UnexpectedEnumCase();
+      }
+    }
+    allocationSize(value: TypeName): number {
+      switch (value.tag) {
+        case PqKeyFetchStep_Tags.Ready: {
+          const inner = value.inner;
+          let size = 4;
+          size += FfiConverterTypePqKeys.allocationSize(inner.inner);
+          return size;
+        }
+        case PqKeyFetchStep_Tags.Retry: {
+          const inner = value.inner;
+          let size = 4;
+          size += FfiConverterTypeDecapsulationError.allocationSize(
+            inner.inner
+          );
+          return size;
+        }
+        case PqKeyFetchStep_Tags.UnsupportedSuite: {
+          return 4;
+        }
+        default:
+          throw new UniffiInternalError.UnexpectedEnumCase();
+      }
+    }
+  }
+  return new FFIConverter();
+})();
+
+/**
+ * Error building a Sender from a SenderBuilder.
+ *
+ * This error is unrecoverable.
+ */
+export interface BuildSenderErrorLike {}
+/**
+ * @deprecated Use `BuildSenderErrorLike` instead.
+ */
+export type BuildSenderErrorInterface = BuildSenderErrorLike;
+
+/**
+ * Error building a Sender from a SenderBuilder.
+ *
+ * This error is unrecoverable.
+ */
+export class BuildSenderError
+  extends UniffiAbstractObject
+  implements BuildSenderErrorLike
+{
+  readonly [uniffiTypeNameSymbol] = "BuildSenderError";
+  readonly [destructorGuardSymbol]: UniffiGcObject;
+  readonly [pointerLiteralSymbol]: UniffiHandle;
+  // No primary constructor declared for this class.
+  private constructor(pointer: UniffiHandle) {
+    super();
+    this[pointerLiteralSymbol] = pointer;
+    this[destructorGuardSymbol] =
+      uniffiTypeBuildSenderErrorObjectFactory.bless(pointer);
+  }
+
+  toString(): string {
+    const __rb: Uint8Array = uniffiCaller.rustCall(
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_buildsendererror_uniffi_trait_display(
+          uniffiTypeBuildSenderErrorObjectFactory.clonePointer(this),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterString.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  toDebugString(): string {
+    const __rb: Uint8Array = uniffiCaller.rustCall(
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_buildsendererror_uniffi_trait_debug(
+          uniffiTypeBuildSenderErrorObjectFactory.clonePointer(this),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterString.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  equals(other: BuildSenderError): boolean {
+    return FfiConverterBool.lift(
+      uniffiCaller.rustCall(
+        /*caller:*/ (callStatus) => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_buildsendererror_uniffi_trait_eq_eq(
+            uniffiTypeBuildSenderErrorObjectFactory.clonePointer(this),
+            FfiConverterTypeBuildSenderError.lower(
+              other,
+              nativeModule().rustbuffer_alloc
+            ),
+            callStatus
+          );
+        },
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+      )
+    );
+  }
+
+  uniffiDestroy(): void {
+    const ptr = (this as any)[destructorGuardSymbol];
+    if (ptr !== undefined) {
+      const pointer = uniffiTypeBuildSenderErrorObjectFactory.pointer(this);
+      uniffiTypeBuildSenderErrorObjectFactory.freePointer(pointer);
+      uniffiTypeBuildSenderErrorObjectFactory.unbless(ptr);
+      delete (this as any)[destructorGuardSymbol];
+    }
+  }
+
+  static instanceOf(obj_: any): obj_ is BuildSenderError {
+    return uniffiTypeBuildSenderErrorObjectFactory.isConcreteType(obj_);
+  }
+}
+
+const uniffiTypeBuildSenderErrorObjectFactory: UniffiObjectFactory<BuildSenderErrorLike> =
+  (() => {
+    return {
+      create(pointer: UniffiHandle): BuildSenderErrorLike {
+        const instance = Object.create(BuildSenderError.prototype);
+        instance[pointerLiteralSymbol] = pointer;
+        instance[destructorGuardSymbol] = this.bless(pointer);
+        instance[uniffiTypeNameSymbol] = "BuildSenderError";
+        return instance;
+      },
+
+      bless(p: UniffiHandle): UniffiGcObject {
+        return uniffiCaller.rustCall(
+          /*caller:*/ (status) =>
+            nativeModule().ubrn_uniffi_internal_fn_method_buildsendererror_ffi__bless_pointer(
+              p,
+              status
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      unbless(ptr_: UniffiGcObject) {
+        ptr_.markDestroyed();
+      },
+
+      pointer(obj_: BuildSenderErrorLike): UniffiHandle {
+        if ((obj_ as any)[destructorGuardSymbol] === undefined) {
+          throw new UniffiInternalError.UnexpectedNullPointer();
+        }
+        return (obj_ as any)[pointerLiteralSymbol];
+      },
+
+      clonePointer(obj_: BuildSenderErrorLike): UniffiHandle {
+        const pointer = this.pointer(obj_);
+        return uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_clone_buildsendererror(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      freePointer(pointer: UniffiHandle): void {
+        uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_free_buildsendererror(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      isConcreteType(obj_: any): obj_ is BuildSenderErrorLike {
+        return (
+          obj_[destructorGuardSymbol] &&
+          obj_[uniffiTypeNameSymbol] === "BuildSenderError"
+        );
+      },
+    };
+  })();
+const FfiConverterTypeBuildSenderError = new FfiConverterObject(
+  uniffiTypeBuildSenderErrorObjectFactory
+);
+
+// Error type: SenderError
+export enum SenderError_Tags {
+  Decapsulation = "Decapsulation",
+  Response = "Response",
+  BuildSender = "BuildSender",
+  Unexpected = "Unexpected",
+}
+/**
+ * Error raised by a sender state machine transition
+ */
+export const SenderError = (() => {
+  type Decapsulation__interface = {
+    tag: SenderError_Tags.Decapsulation;
+    inner: Readonly<[DecapsulationErrorLike]>;
+  };
+  /**
+   * rust-payjoin sender Decapsulation error
+   */
+  class Decapsulation_ extends UniffiError implements Decapsulation__interface {
+    /**
+     * @private
+     * This field is private and should not be used, use `tag` instead.
+     */
+    readonly [uniffiTypeNameSymbol] = "SenderError";
+    readonly tag = SenderError_Tags.Decapsulation;
+    readonly inner: Readonly<[DecapsulationErrorLike]>;
+    constructor(v0: DecapsulationErrorLike) {
+      super("SenderError", "Decapsulation");
+
+      this.inner = Object.freeze([v0]);
+    }
+    static new(v0: DecapsulationErrorLike): Decapsulation_ {
+      return new Decapsulation_(v0);
+    }
+
+    static instanceOf(obj: any): obj is Decapsulation_ {
+      return obj.tag === SenderError_Tags.Decapsulation;
+    }
+    static hasInner(obj: any): obj is Decapsulation_ {
+      return Decapsulation_.instanceOf(obj);
+    }
+
+    static getInner(obj: Decapsulation_): Readonly<[DecapsulationErrorLike]> {
+      return obj.inner;
+    }
+  }
+
+  type Response__interface = {
+    tag: SenderError_Tags.Response;
+    inner: Readonly<[ResponseError]>;
+  };
+  /**
+   * rust-payjoin sender response error
+   */
+  class Response_ extends UniffiError implements Response__interface {
+    /**
+     * @private
+     * This field is private and should not be used, use `tag` instead.
+     */
+    readonly [uniffiTypeNameSymbol] = "SenderError";
+    readonly tag = SenderError_Tags.Response;
+    readonly inner: Readonly<[ResponseError]>;
+    constructor(v0: ResponseError) {
+      super("SenderError", "Response");
+
+      this.inner = Object.freeze([v0]);
+    }
+    static new(v0: ResponseError): Response_ {
+      return new Response_(v0);
+    }
+
+    static instanceOf(obj: any): obj is Response_ {
+      return obj.tag === SenderError_Tags.Response;
+    }
+    static hasInner(obj: any): obj is Response_ {
+      return Response_.instanceOf(obj);
+    }
+
+    static getInner(obj: Response_): Readonly<[ResponseError]> {
+      return obj.inner;
+    }
+  }
+
+  type BuildSender__interface = {
+    tag: SenderError_Tags.BuildSender;
+    inner: Readonly<[BuildSenderErrorLike]>;
+  };
+  /**
+   * Sender Build error
+   */
+  class BuildSender_ extends UniffiError implements BuildSender__interface {
+    /**
+     * @private
+     * This field is private and should not be used, use `tag` instead.
+     */
+    readonly [uniffiTypeNameSymbol] = "SenderError";
+    readonly tag = SenderError_Tags.BuildSender;
+    readonly inner: Readonly<[BuildSenderErrorLike]>;
+    constructor(v0: BuildSenderErrorLike) {
+      super("SenderError", "BuildSender");
+
+      this.inner = Object.freeze([v0]);
+    }
+    static new(v0: BuildSenderErrorLike): BuildSender_ {
+      return new BuildSender_(v0);
+    }
+
+    static instanceOf(obj: any): obj is BuildSender_ {
+      return obj.tag === SenderError_Tags.BuildSender;
+    }
+    static hasInner(obj: any): obj is BuildSender_ {
+      return BuildSender_.instanceOf(obj);
+    }
+
+    static getInner(obj: BuildSender_): Readonly<[BuildSenderErrorLike]> {
+      return obj.inner;
+    }
+  }
+
+  type Unexpected__interface = {
+    tag: SenderError_Tags.Unexpected;
+  };
+  /**
+   * Unexpected error
+   */
+  class Unexpected_ extends UniffiError implements Unexpected__interface {
+    /**
+     * @private
+     * This field is private and should not be used, use `tag` instead.
+     */
+    readonly [uniffiTypeNameSymbol] = "SenderError";
+    readonly tag = SenderError_Tags.Unexpected;
+    constructor() {
+      super("SenderError", "Unexpected");
+    }
+
+    static new(): Unexpected_ {
+      return new Unexpected_();
+    }
+
+    static instanceOf(obj: any): obj is Unexpected_ {
+      return obj.tag === SenderError_Tags.Unexpected;
+    }
+    static hasInner(obj: any): obj is Unexpected_ {
+      return false;
+    }
+  }
+
+  function instanceOf(obj: any): obj is SenderError {
+    return obj[uniffiTypeNameSymbol] === "SenderError";
+  }
+
+  return Object.freeze({
+    instanceOf,
+    Decapsulation: Decapsulation_,
+    Response: Response_,
+    BuildSender: BuildSender_,
+    Unexpected: Unexpected_,
+  });
+})();
+/**
+ * Error raised by a sender state machine transition
+ */
+export type SenderError = InstanceType<
+  (typeof SenderError)[
+    | "Decapsulation"
+    | "Response"
+    | "BuildSender"
+    | "Unexpected"]
+>;
+
+// FfiConverter for enum SenderError
+const FfiConverterTypeSenderError = (() => {
+  type TypeName = SenderError;
+  class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+    readFromCursor(c: Cursor): TypeName {
+      switch (c.readI32()) {
+        case 1:
+          return new SenderError.Decapsulation(
+            FfiConverterTypeDecapsulationError.readFromCursor(c)
+          );
+        case 2:
+          return new SenderError.Response(
+            FfiConverterTypeResponseError.readFromCursor(c)
+          );
+        case 3:
+          return new SenderError.BuildSender(
+            FfiConverterTypeBuildSenderError.readFromCursor(c)
+          );
+        case 4:
+          return new SenderError.Unexpected();
+        default:
+          throw new UniffiInternalError.UnexpectedEnumCase();
+      }
+    }
+    writeIntoCursor(value: TypeName, c: Cursor): void {
+      switch (value.tag) {
+        case SenderError_Tags.Decapsulation: {
+          c.writeI32(1);
+          const inner = value.inner;
+          FfiConverterTypeDecapsulationError.writeIntoCursor(inner[0], c);
+          return;
+        }
+        case SenderError_Tags.Response: {
+          c.writeI32(2);
+          const inner = value.inner;
+          FfiConverterTypeResponseError.writeIntoCursor(inner[0], c);
+          return;
+        }
+        case SenderError_Tags.BuildSender: {
+          c.writeI32(3);
+          const inner = value.inner;
+          FfiConverterTypeBuildSenderError.writeIntoCursor(inner[0], c);
+          return;
+        }
+        case SenderError_Tags.Unexpected: {
+          c.writeI32(4);
+          return;
+        }
+        default:
+          // Throwing from here means that SenderError_Tags hasn't matched an ordinal.
+          throw new UniffiInternalError.UnexpectedEnumCase();
+      }
+    }
+    allocationSize(value: TypeName): number {
+      switch (value.tag) {
+        case SenderError_Tags.Decapsulation: {
+          const inner = value.inner;
+          let size = 4;
+          size += FfiConverterTypeDecapsulationError.allocationSize(inner[0]);
+          return size;
+        }
+        case SenderError_Tags.Response: {
+          const inner = value.inner;
+          let size = 4;
+          size += FfiConverterTypeResponseError.allocationSize(inner[0]);
+          return size;
+        }
+        case SenderError_Tags.BuildSender: {
+          const inner = value.inner;
+          let size = 4;
+          size += FfiConverterTypeBuildSenderError.allocationSize(inner[0]);
+          return size;
+        }
+        case SenderError_Tags.Unexpected: {
+          return 4;
+        }
+        default:
+          throw new UniffiInternalError.UnexpectedEnumCase();
+      }
+    }
+  }
+  return new FFIConverter();
+})();
+
+/**
+ * Fetches the receiver's key message for a URI that offers BIP 77's post-quantum layer, before a
+ * session exists.
+ *
+ * Returned by [`PjUri::pq_key_fetch`]. [`PqKeyFetch::create_request`] asks for the key message,
+ * and [`PqKeyFetch::process_response`] checks it against the URI.
+ *
+ * A receiver shares its URI only once the directory has stored its key message, so the key
+ * mailbox of a valid URI is never empty. An empty one means the directory withheld or lost the
+ * key message, and [`PqKeyFetch::process_response`] returns an error that ends the attempt.
+ *
+ * Nothing of the fetch is persisted, so an interrupted fetch starts again. The fetch needs no
+ * PSBT. Finish it before funding the Original PSBT, so that a fetch that fails leaves no coins
+ * reserved.
+ */
+export interface PqKeyFetchLike {
+  /**
+   * Construct an OHTTP encapsulated request for the receiver's key message.
+   */
+  createRequest(ohttpRelay: string): /*throws*/ RequestOhttpContext;
+  /**
+   * Process the directory's response to the request from [`PqKeyFetch::create_request`].
+   *
+   * An error is fatal: the key mailbox is empty, the directory refused the request or sent a
+   * response that can't be read, or the key message is malformed or doesn't match the URI. End
+   * the attempt and don't pay the URI as classic BIP 77: the directory can cause any of these,
+   * and paying classic would let it strip the post-quantum layer. Only
+   * [`PqKeyFetchStep::UnsupportedSuite`], which the directory can't cause, allows that.
+   */
+  processResponse(
+    response: ArrayBuffer,
+    ohttpCtx: ClientResponseLike
+  ): /*throws*/ PqKeyFetchStep;
+}
+/**
+ * @deprecated Use `PqKeyFetchLike` instead.
+ */
+export type PqKeyFetchInterface = PqKeyFetchLike;
+
+/**
+ * Fetches the receiver's key message for a URI that offers BIP 77's post-quantum layer, before a
+ * session exists.
+ *
+ * Returned by [`PjUri::pq_key_fetch`]. [`PqKeyFetch::create_request`] asks for the key message,
+ * and [`PqKeyFetch::process_response`] checks it against the URI.
+ *
+ * A receiver shares its URI only once the directory has stored its key message, so the key
+ * mailbox of a valid URI is never empty. An empty one means the directory withheld or lost the
+ * key message, and [`PqKeyFetch::process_response`] returns an error that ends the attempt.
+ *
+ * Nothing of the fetch is persisted, so an interrupted fetch starts again. The fetch needs no
+ * PSBT. Finish it before funding the Original PSBT, so that a fetch that fails leaves no coins
+ * reserved.
+ */
+export class PqKeyFetch extends UniffiAbstractObject implements PqKeyFetchLike {
+  readonly [uniffiTypeNameSymbol] = "PqKeyFetch";
+  readonly [destructorGuardSymbol]: UniffiGcObject;
+  readonly [pointerLiteralSymbol]: UniffiHandle;
+  // No primary constructor declared for this class.
+  private constructor(pointer: UniffiHandle) {
+    super();
+    this[pointerLiteralSymbol] = pointer;
+    this[destructorGuardSymbol] =
+      uniffiTypePqKeyFetchObjectFactory.bless(pointer);
+  }
+
+  /**
+   * Construct an OHTTP encapsulated request for the receiver's key message.
+   */
+  createRequest(ohttpRelay: string): RequestOhttpContext /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeCreateRequestError__as_error.lift.bind(
+        FfiConverterTypeCreateRequestError__as_error
+      ),
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_pqkeyfetch_create_request(
+          uniffiTypePqKeyFetchObjectFactory.clonePointer(this),
+          FfiConverterString.lower(ohttpRelay, nativeModule().rustbuffer_alloc),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterTypeRequestOhttpContext.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  /**
+   * Process the directory's response to the request from [`PqKeyFetch::create_request`].
+   *
+   * An error is fatal: the key mailbox is empty, the directory refused the request or sent a
+   * response that can't be read, or the key message is malformed or doesn't match the URI. End
+   * the attempt and don't pay the URI as classic BIP 77: the directory can cause any of these,
+   * and paying classic would let it strip the post-quantum layer. Only
+   * [`PqKeyFetchStep::UnsupportedSuite`], which the directory can't cause, allows that.
+   */
+  processResponse(
+    response: ArrayBuffer,
+    ohttpCtx: ClientResponseLike
+  ): PqKeyFetchStep /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeSenderError.lift.bind(
+        FfiConverterTypeSenderError
+      ),
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_pqkeyfetch_process_response(
+          uniffiTypePqKeyFetchObjectFactory.clonePointer(this),
+          FfiConverterArrayBuffer.lower(
+            response,
+            nativeModule().rustbuffer_alloc
+          ),
+          FfiConverterTypeClientResponse.lower(
+            ohttpCtx,
+            nativeModule().rustbuffer_alloc
+          ),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterTypePqKeyFetchStep.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  uniffiDestroy(): void {
+    const ptr = (this as any)[destructorGuardSymbol];
+    if (ptr !== undefined) {
+      const pointer = uniffiTypePqKeyFetchObjectFactory.pointer(this);
+      uniffiTypePqKeyFetchObjectFactory.freePointer(pointer);
+      uniffiTypePqKeyFetchObjectFactory.unbless(ptr);
+      delete (this as any)[destructorGuardSymbol];
+    }
+  }
+
+  static instanceOf(obj_: any): obj_ is PqKeyFetch {
+    return uniffiTypePqKeyFetchObjectFactory.isConcreteType(obj_);
+  }
+}
+
+const uniffiTypePqKeyFetchObjectFactory: UniffiObjectFactory<PqKeyFetchLike> =
+  (() => {
+    return {
+      create(pointer: UniffiHandle): PqKeyFetchLike {
+        const instance = Object.create(PqKeyFetch.prototype);
+        instance[pointerLiteralSymbol] = pointer;
+        instance[destructorGuardSymbol] = this.bless(pointer);
+        instance[uniffiTypeNameSymbol] = "PqKeyFetch";
+        return instance;
+      },
+
+      bless(p: UniffiHandle): UniffiGcObject {
+        return uniffiCaller.rustCall(
+          /*caller:*/ (status) =>
+            nativeModule().ubrn_uniffi_internal_fn_method_pqkeyfetch_ffi__bless_pointer(
+              p,
+              status
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      unbless(ptr_: UniffiGcObject) {
+        ptr_.markDestroyed();
+      },
+
+      pointer(obj_: PqKeyFetchLike): UniffiHandle {
+        if ((obj_ as any)[destructorGuardSymbol] === undefined) {
+          throw new UniffiInternalError.UnexpectedNullPointer();
+        }
+        return (obj_ as any)[pointerLiteralSymbol];
+      },
+
+      clonePointer(obj_: PqKeyFetchLike): UniffiHandle {
+        const pointer = this.pointer(obj_);
+        return uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_clone_pqkeyfetch(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      freePointer(pointer: UniffiHandle): void {
+        uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_free_pqkeyfetch(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      isConcreteType(obj_: any): obj_ is PqKeyFetchLike {
+        return (
+          obj_[destructorGuardSymbol] &&
+          obj_[uniffiTypeNameSymbol] === "PqKeyFetch"
+        );
+      },
+    };
+  })();
+const FfiConverterTypePqKeyFetch = new FfiConverterObject(
+  uniffiTypePqKeyFetchObjectFactory
+);
+
 export interface PjUriLike {
   address(): string;
   /**
@@ -13678,7 +15047,18 @@ export interface PjUriLike {
   asString(): string;
   pjEndpoint(): string;
   /**
+   * Prepare to fetch the receiver's keys for BIP 77's post-quantum layer.
+   *
+   * Returns `None` if the URI doesn't offer the layer. A sender that doesn't fetch the keys
+   * pays a URI that does as classic BIP 77.
+   */
+  pqKeyFetch(): PqKeyFetchLike | undefined;
+  /**
    * Sets the amount in sats and returns a new PjUri
+   *
+   * The URI is rebuilt from its address, amount, label, message and payjoin
+   * parameters, so on a parsed URI any other parameter (`lightning`, `sp`,
+   * ...) is dropped.
    */
   setAmountSats(amountSats: bigint): /*throws*/ PjUriLike;
 }
@@ -13770,7 +15150,34 @@ export class PjUri extends UniffiAbstractObject implements PjUriLike {
   }
 
   /**
+   * Prepare to fetch the receiver's keys for BIP 77's post-quantum layer.
+   *
+   * Returns `None` if the URI doesn't offer the layer. A sender that doesn't fetch the keys
+   * pays a URI that does as classic BIP 77.
+   */
+  pqKeyFetch(): PqKeyFetchLike | undefined {
+    const __rb: Uint8Array = uniffiCaller.rustCall(
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_pjuri_pq_key_fetch(
+          uniffiTypePjUriObjectFactory.clonePointer(this),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterOptionalTypePqKeyFetch.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  /**
    * Sets the amount in sats and returns a new PjUri
+   *
+   * The URI is rebuilt from its address, amount, label, message and payjoin
+   * parameters, so on a parsed URI any other parameter (`lightning`, `sp`,
+   * ...) is dropped.
    */
   setAmountSats(amountSats: bigint): PjUriLike /*throws*/ {
     return FfiConverterTypePjUri.lift(
@@ -15396,571 +16803,6 @@ const uniffiCallbackInterfaceJsonSenderSessionPersister: {
   },
 };
 
-/**
- * Error returned for v2-specific payload decapsulation errors.
- */
-export interface DecapsulationErrorLike {}
-/**
- * @deprecated Use `DecapsulationErrorLike` instead.
- */
-export type DecapsulationErrorInterface = DecapsulationErrorLike;
-
-/**
- * Error returned for v2-specific payload decapsulation errors.
- */
-export class DecapsulationError
-  extends UniffiAbstractObject
-  implements DecapsulationErrorLike
-{
-  readonly [uniffiTypeNameSymbol] = "DecapsulationError";
-  readonly [destructorGuardSymbol]: UniffiGcObject;
-  readonly [pointerLiteralSymbol]: UniffiHandle;
-  // No primary constructor declared for this class.
-  private constructor(pointer: UniffiHandle) {
-    super();
-    this[pointerLiteralSymbol] = pointer;
-    this[destructorGuardSymbol] =
-      uniffiTypeDecapsulationErrorObjectFactory.bless(pointer);
-  }
-
-  toString(): string {
-    const __rb: Uint8Array = uniffiCaller.rustCall(
-      /*caller:*/ (callStatus) => {
-        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_decapsulationerror_uniffi_trait_display(
-          uniffiTypeDecapsulationErrorObjectFactory.clonePointer(this),
-          callStatus
-        );
-      },
-      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-    );
-    try {
-      return FfiConverterString.lift(__rb);
-    } finally {
-      nativeModule().rustbuffer_free(__rb);
-    }
-  }
-
-  toDebugString(): string {
-    const __rb: Uint8Array = uniffiCaller.rustCall(
-      /*caller:*/ (callStatus) => {
-        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_decapsulationerror_uniffi_trait_debug(
-          uniffiTypeDecapsulationErrorObjectFactory.clonePointer(this),
-          callStatus
-        );
-      },
-      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-    );
-    try {
-      return FfiConverterString.lift(__rb);
-    } finally {
-      nativeModule().rustbuffer_free(__rb);
-    }
-  }
-
-  uniffiDestroy(): void {
-    const ptr = (this as any)[destructorGuardSymbol];
-    if (ptr !== undefined) {
-      const pointer = uniffiTypeDecapsulationErrorObjectFactory.pointer(this);
-      uniffiTypeDecapsulationErrorObjectFactory.freePointer(pointer);
-      uniffiTypeDecapsulationErrorObjectFactory.unbless(ptr);
-      delete (this as any)[destructorGuardSymbol];
-    }
-  }
-
-  static instanceOf(obj_: any): obj_ is DecapsulationError {
-    return uniffiTypeDecapsulationErrorObjectFactory.isConcreteType(obj_);
-  }
-}
-
-const uniffiTypeDecapsulationErrorObjectFactory: UniffiObjectFactory<DecapsulationErrorLike> =
-  (() => {
-    return {
-      create(pointer: UniffiHandle): DecapsulationErrorLike {
-        const instance = Object.create(DecapsulationError.prototype);
-        instance[pointerLiteralSymbol] = pointer;
-        instance[destructorGuardSymbol] = this.bless(pointer);
-        instance[uniffiTypeNameSymbol] = "DecapsulationError";
-        return instance;
-      },
-
-      bless(p: UniffiHandle): UniffiGcObject {
-        return uniffiCaller.rustCall(
-          /*caller:*/ (status) =>
-            nativeModule().ubrn_uniffi_internal_fn_method_decapsulationerror_ffi__bless_pointer(
-              p,
-              status
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      unbless(ptr_: UniffiGcObject) {
-        ptr_.markDestroyed();
-      },
-
-      pointer(obj_: DecapsulationErrorLike): UniffiHandle {
-        if ((obj_ as any)[destructorGuardSymbol] === undefined) {
-          throw new UniffiInternalError.UnexpectedNullPointer();
-        }
-        return (obj_ as any)[pointerLiteralSymbol];
-      },
-
-      clonePointer(obj_: DecapsulationErrorLike): UniffiHandle {
-        const pointer = this.pointer(obj_);
-        return uniffiCaller.rustCall(
-          /*caller:*/ (callStatus) =>
-            nativeModule().ubrn_uniffi_payjoin_ffi_fn_clone_decapsulationerror(
-              pointer,
-              callStatus
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      freePointer(pointer: UniffiHandle): void {
-        uniffiCaller.rustCall(
-          /*caller:*/ (callStatus) =>
-            nativeModule().ubrn_uniffi_payjoin_ffi_fn_free_decapsulationerror(
-              pointer,
-              callStatus
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      isConcreteType(obj_: any): obj_ is DecapsulationErrorLike {
-        return (
-          obj_[destructorGuardSymbol] &&
-          obj_[uniffiTypeNameSymbol] === "DecapsulationError"
-        );
-      },
-    };
-  })();
-const FfiConverterTypeDecapsulationError = new FfiConverterObject(
-  uniffiTypeDecapsulationErrorObjectFactory
-);
-
-/**
- * Error building a Sender from a SenderBuilder.
- *
- * This error is unrecoverable.
- */
-export interface BuildSenderErrorLike {}
-/**
- * @deprecated Use `BuildSenderErrorLike` instead.
- */
-export type BuildSenderErrorInterface = BuildSenderErrorLike;
-
-/**
- * Error building a Sender from a SenderBuilder.
- *
- * This error is unrecoverable.
- */
-export class BuildSenderError
-  extends UniffiAbstractObject
-  implements BuildSenderErrorLike
-{
-  readonly [uniffiTypeNameSymbol] = "BuildSenderError";
-  readonly [destructorGuardSymbol]: UniffiGcObject;
-  readonly [pointerLiteralSymbol]: UniffiHandle;
-  // No primary constructor declared for this class.
-  private constructor(pointer: UniffiHandle) {
-    super();
-    this[pointerLiteralSymbol] = pointer;
-    this[destructorGuardSymbol] =
-      uniffiTypeBuildSenderErrorObjectFactory.bless(pointer);
-  }
-
-  toString(): string {
-    const __rb: Uint8Array = uniffiCaller.rustCall(
-      /*caller:*/ (callStatus) => {
-        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_buildsendererror_uniffi_trait_display(
-          uniffiTypeBuildSenderErrorObjectFactory.clonePointer(this),
-          callStatus
-        );
-      },
-      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-    );
-    try {
-      return FfiConverterString.lift(__rb);
-    } finally {
-      nativeModule().rustbuffer_free(__rb);
-    }
-  }
-
-  toDebugString(): string {
-    const __rb: Uint8Array = uniffiCaller.rustCall(
-      /*caller:*/ (callStatus) => {
-        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_buildsendererror_uniffi_trait_debug(
-          uniffiTypeBuildSenderErrorObjectFactory.clonePointer(this),
-          callStatus
-        );
-      },
-      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-    );
-    try {
-      return FfiConverterString.lift(__rb);
-    } finally {
-      nativeModule().rustbuffer_free(__rb);
-    }
-  }
-
-  equals(other: BuildSenderError): boolean {
-    return FfiConverterBool.lift(
-      uniffiCaller.rustCall(
-        /*caller:*/ (callStatus) => {
-          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_buildsendererror_uniffi_trait_eq_eq(
-            uniffiTypeBuildSenderErrorObjectFactory.clonePointer(this),
-            FfiConverterTypeBuildSenderError.lower(
-              other,
-              nativeModule().rustbuffer_alloc
-            ),
-            callStatus
-          );
-        },
-        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-      )
-    );
-  }
-
-  uniffiDestroy(): void {
-    const ptr = (this as any)[destructorGuardSymbol];
-    if (ptr !== undefined) {
-      const pointer = uniffiTypeBuildSenderErrorObjectFactory.pointer(this);
-      uniffiTypeBuildSenderErrorObjectFactory.freePointer(pointer);
-      uniffiTypeBuildSenderErrorObjectFactory.unbless(ptr);
-      delete (this as any)[destructorGuardSymbol];
-    }
-  }
-
-  static instanceOf(obj_: any): obj_ is BuildSenderError {
-    return uniffiTypeBuildSenderErrorObjectFactory.isConcreteType(obj_);
-  }
-}
-
-const uniffiTypeBuildSenderErrorObjectFactory: UniffiObjectFactory<BuildSenderErrorLike> =
-  (() => {
-    return {
-      create(pointer: UniffiHandle): BuildSenderErrorLike {
-        const instance = Object.create(BuildSenderError.prototype);
-        instance[pointerLiteralSymbol] = pointer;
-        instance[destructorGuardSymbol] = this.bless(pointer);
-        instance[uniffiTypeNameSymbol] = "BuildSenderError";
-        return instance;
-      },
-
-      bless(p: UniffiHandle): UniffiGcObject {
-        return uniffiCaller.rustCall(
-          /*caller:*/ (status) =>
-            nativeModule().ubrn_uniffi_internal_fn_method_buildsendererror_ffi__bless_pointer(
-              p,
-              status
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      unbless(ptr_: UniffiGcObject) {
-        ptr_.markDestroyed();
-      },
-
-      pointer(obj_: BuildSenderErrorLike): UniffiHandle {
-        if ((obj_ as any)[destructorGuardSymbol] === undefined) {
-          throw new UniffiInternalError.UnexpectedNullPointer();
-        }
-        return (obj_ as any)[pointerLiteralSymbol];
-      },
-
-      clonePointer(obj_: BuildSenderErrorLike): UniffiHandle {
-        const pointer = this.pointer(obj_);
-        return uniffiCaller.rustCall(
-          /*caller:*/ (callStatus) =>
-            nativeModule().ubrn_uniffi_payjoin_ffi_fn_clone_buildsendererror(
-              pointer,
-              callStatus
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      freePointer(pointer: UniffiHandle): void {
-        uniffiCaller.rustCall(
-          /*caller:*/ (callStatus) =>
-            nativeModule().ubrn_uniffi_payjoin_ffi_fn_free_buildsendererror(
-              pointer,
-              callStatus
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      isConcreteType(obj_: any): obj_ is BuildSenderErrorLike {
-        return (
-          obj_[destructorGuardSymbol] &&
-          obj_[uniffiTypeNameSymbol] === "BuildSenderError"
-        );
-      },
-    };
-  })();
-const FfiConverterTypeBuildSenderError = new FfiConverterObject(
-  uniffiTypeBuildSenderErrorObjectFactory
-);
-
-// Error type: SenderError
-export enum SenderError_Tags {
-  Decapsulation = "Decapsulation",
-  Response = "Response",
-  BuildSender = "BuildSender",
-  Unexpected = "Unexpected",
-}
-/**
- * Error raised by a sender state machine transition
- */
-export const SenderError = (() => {
-  type Decapsulation__interface = {
-    tag: SenderError_Tags.Decapsulation;
-    inner: Readonly<[DecapsulationErrorLike]>;
-  };
-  /**
-   * rust-payjoin sender Decapsulation error
-   */
-  class Decapsulation_ extends UniffiError implements Decapsulation__interface {
-    /**
-     * @private
-     * This field is private and should not be used, use `tag` instead.
-     */
-    readonly [uniffiTypeNameSymbol] = "SenderError";
-    readonly tag = SenderError_Tags.Decapsulation;
-    readonly inner: Readonly<[DecapsulationErrorLike]>;
-    constructor(v0: DecapsulationErrorLike) {
-      super("SenderError", "Decapsulation");
-
-      this.inner = Object.freeze([v0]);
-    }
-    static new(v0: DecapsulationErrorLike): Decapsulation_ {
-      return new Decapsulation_(v0);
-    }
-
-    static instanceOf(obj: any): obj is Decapsulation_ {
-      return obj.tag === SenderError_Tags.Decapsulation;
-    }
-    static hasInner(obj: any): obj is Decapsulation_ {
-      return Decapsulation_.instanceOf(obj);
-    }
-
-    static getInner(obj: Decapsulation_): Readonly<[DecapsulationErrorLike]> {
-      return obj.inner;
-    }
-  }
-
-  type Response__interface = {
-    tag: SenderError_Tags.Response;
-    inner: Readonly<[ResponseError]>;
-  };
-  /**
-   * rust-payjoin sender response error
-   */
-  class Response_ extends UniffiError implements Response__interface {
-    /**
-     * @private
-     * This field is private and should not be used, use `tag` instead.
-     */
-    readonly [uniffiTypeNameSymbol] = "SenderError";
-    readonly tag = SenderError_Tags.Response;
-    readonly inner: Readonly<[ResponseError]>;
-    constructor(v0: ResponseError) {
-      super("SenderError", "Response");
-
-      this.inner = Object.freeze([v0]);
-    }
-    static new(v0: ResponseError): Response_ {
-      return new Response_(v0);
-    }
-
-    static instanceOf(obj: any): obj is Response_ {
-      return obj.tag === SenderError_Tags.Response;
-    }
-    static hasInner(obj: any): obj is Response_ {
-      return Response_.instanceOf(obj);
-    }
-
-    static getInner(obj: Response_): Readonly<[ResponseError]> {
-      return obj.inner;
-    }
-  }
-
-  type BuildSender__interface = {
-    tag: SenderError_Tags.BuildSender;
-    inner: Readonly<[BuildSenderErrorLike]>;
-  };
-  /**
-   * Sender Build error
-   */
-  class BuildSender_ extends UniffiError implements BuildSender__interface {
-    /**
-     * @private
-     * This field is private and should not be used, use `tag` instead.
-     */
-    readonly [uniffiTypeNameSymbol] = "SenderError";
-    readonly tag = SenderError_Tags.BuildSender;
-    readonly inner: Readonly<[BuildSenderErrorLike]>;
-    constructor(v0: BuildSenderErrorLike) {
-      super("SenderError", "BuildSender");
-
-      this.inner = Object.freeze([v0]);
-    }
-    static new(v0: BuildSenderErrorLike): BuildSender_ {
-      return new BuildSender_(v0);
-    }
-
-    static instanceOf(obj: any): obj is BuildSender_ {
-      return obj.tag === SenderError_Tags.BuildSender;
-    }
-    static hasInner(obj: any): obj is BuildSender_ {
-      return BuildSender_.instanceOf(obj);
-    }
-
-    static getInner(obj: BuildSender_): Readonly<[BuildSenderErrorLike]> {
-      return obj.inner;
-    }
-  }
-
-  type Unexpected__interface = {
-    tag: SenderError_Tags.Unexpected;
-  };
-  /**
-   * Unexpected error
-   */
-  class Unexpected_ extends UniffiError implements Unexpected__interface {
-    /**
-     * @private
-     * This field is private and should not be used, use `tag` instead.
-     */
-    readonly [uniffiTypeNameSymbol] = "SenderError";
-    readonly tag = SenderError_Tags.Unexpected;
-    constructor() {
-      super("SenderError", "Unexpected");
-    }
-
-    static new(): Unexpected_ {
-      return new Unexpected_();
-    }
-
-    static instanceOf(obj: any): obj is Unexpected_ {
-      return obj.tag === SenderError_Tags.Unexpected;
-    }
-    static hasInner(obj: any): obj is Unexpected_ {
-      return false;
-    }
-  }
-
-  function instanceOf(obj: any): obj is SenderError {
-    return obj[uniffiTypeNameSymbol] === "SenderError";
-  }
-
-  return Object.freeze({
-    instanceOf,
-    Decapsulation: Decapsulation_,
-    Response: Response_,
-    BuildSender: BuildSender_,
-    Unexpected: Unexpected_,
-  });
-})();
-/**
- * Error raised by a sender state machine transition
- */
-export type SenderError = InstanceType<
-  (typeof SenderError)[
-    | "Decapsulation"
-    | "Response"
-    | "BuildSender"
-    | "Unexpected"]
->;
-
-// FfiConverter for enum SenderError
-const FfiConverterTypeSenderError = (() => {
-  type TypeName = SenderError;
-  class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
-    readFromCursor(c: Cursor): TypeName {
-      switch (c.readI32()) {
-        case 1:
-          return new SenderError.Decapsulation(
-            FfiConverterTypeDecapsulationError.readFromCursor(c)
-          );
-        case 2:
-          return new SenderError.Response(
-            FfiConverterTypeResponseError.readFromCursor(c)
-          );
-        case 3:
-          return new SenderError.BuildSender(
-            FfiConverterTypeBuildSenderError.readFromCursor(c)
-          );
-        case 4:
-          return new SenderError.Unexpected();
-        default:
-          throw new UniffiInternalError.UnexpectedEnumCase();
-      }
-    }
-    writeIntoCursor(value: TypeName, c: Cursor): void {
-      switch (value.tag) {
-        case SenderError_Tags.Decapsulation: {
-          c.writeI32(1);
-          const inner = value.inner;
-          FfiConverterTypeDecapsulationError.writeIntoCursor(inner[0], c);
-          return;
-        }
-        case SenderError_Tags.Response: {
-          c.writeI32(2);
-          const inner = value.inner;
-          FfiConverterTypeResponseError.writeIntoCursor(inner[0], c);
-          return;
-        }
-        case SenderError_Tags.BuildSender: {
-          c.writeI32(3);
-          const inner = value.inner;
-          FfiConverterTypeBuildSenderError.writeIntoCursor(inner[0], c);
-          return;
-        }
-        case SenderError_Tags.Unexpected: {
-          c.writeI32(4);
-          return;
-        }
-        default:
-          // Throwing from here means that SenderError_Tags hasn't matched an ordinal.
-          throw new UniffiInternalError.UnexpectedEnumCase();
-      }
-    }
-    allocationSize(value: TypeName): number {
-      switch (value.tag) {
-        case SenderError_Tags.Decapsulation: {
-          const inner = value.inner;
-          let size = 4;
-          size += FfiConverterTypeDecapsulationError.allocationSize(inner[0]);
-          return size;
-        }
-        case SenderError_Tags.Response: {
-          const inner = value.inner;
-          let size = 4;
-          size += FfiConverterTypeResponseError.allocationSize(inner[0]);
-          return size;
-        }
-        case SenderError_Tags.BuildSender: {
-          const inner = value.inner;
-          let size = 4;
-          size += FfiConverterTypeBuildSenderError.allocationSize(inner[0]);
-          return size;
-        }
-        case SenderError_Tags.Unexpected: {
-          return 4;
-        }
-        default:
-          throw new UniffiInternalError.UnexpectedEnumCase();
-      }
-    }
-  }
-  return new FFIConverter();
-})();
-
 // Error type: SenderPersistedError
 export enum SenderPersistedError_Tags {
   Transient = "Transient",
@@ -17092,200 +17934,6 @@ const FfiConverterTypeSenderCancelTransition = new FfiConverterObject(
   uniffiTypeSenderCancelTransitionObjectFactory
 );
 
-/**
- * Error returned when request could not be created.
- *
- * This error can currently only happen due to programmer mistake.
- * `unwrap()`ing it is thus considered OK in Rust but you may achieve nicer message by displaying
- * it.
- */
-export interface CreateRequestErrorLike {
-  /**
-   * Returns `true` if the request could not be created because the session
-   * has expired.
-   */
-  isExpired(): boolean;
-}
-/**
- * @deprecated Use `CreateRequestErrorLike` instead.
- */
-export type CreateRequestErrorInterface = CreateRequestErrorLike;
-
-/**
- * Error returned when request could not be created.
- *
- * This error can currently only happen due to programmer mistake.
- * `unwrap()`ing it is thus considered OK in Rust but you may achieve nicer message by displaying
- * it.
- */
-export class CreateRequestError
-  extends UniffiAbstractObject
-  implements CreateRequestErrorLike
-{
-  readonly [uniffiTypeNameSymbol] = "CreateRequestError";
-  readonly [destructorGuardSymbol]: UniffiGcObject;
-  readonly [pointerLiteralSymbol]: UniffiHandle;
-  // No primary constructor declared for this class.
-  private constructor(pointer: UniffiHandle) {
-    super();
-    this[pointerLiteralSymbol] = pointer;
-    this[destructorGuardSymbol] =
-      uniffiTypeCreateRequestErrorObjectFactory.bless(pointer);
-  }
-
-  /**
-   * Returns `true` if the request could not be created because the session
-   * has expired.
-   */
-  isExpired(): boolean {
-    return FfiConverterBool.lift(
-      uniffiCaller.rustCall(
-        /*caller:*/ (callStatus) => {
-          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_createrequesterror_is_expired(
-            uniffiTypeCreateRequestErrorObjectFactory.clonePointer(this),
-            callStatus
-          );
-        },
-        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-      )
-    );
-  }
-
-  toString(): string {
-    const __rb: Uint8Array = uniffiCaller.rustCall(
-      /*caller:*/ (callStatus) => {
-        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_createrequesterror_uniffi_trait_display(
-          uniffiTypeCreateRequestErrorObjectFactory.clonePointer(this),
-          callStatus
-        );
-      },
-      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-    );
-    try {
-      return FfiConverterString.lift(__rb);
-    } finally {
-      nativeModule().rustbuffer_free(__rb);
-    }
-  }
-
-  toDebugString(): string {
-    const __rb: Uint8Array = uniffiCaller.rustCall(
-      /*caller:*/ (callStatus) => {
-        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_createrequesterror_uniffi_trait_debug(
-          uniffiTypeCreateRequestErrorObjectFactory.clonePointer(this),
-          callStatus
-        );
-      },
-      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-    );
-    try {
-      return FfiConverterString.lift(__rb);
-    } finally {
-      nativeModule().rustbuffer_free(__rb);
-    }
-  }
-
-  uniffiDestroy(): void {
-    const ptr = (this as any)[destructorGuardSymbol];
-    if (ptr !== undefined) {
-      const pointer = uniffiTypeCreateRequestErrorObjectFactory.pointer(this);
-      uniffiTypeCreateRequestErrorObjectFactory.freePointer(pointer);
-      uniffiTypeCreateRequestErrorObjectFactory.unbless(ptr);
-      delete (this as any)[destructorGuardSymbol];
-    }
-  }
-
-  static instanceOf(obj_: any): obj_ is CreateRequestError {
-    return uniffiTypeCreateRequestErrorObjectFactory.isConcreteType(obj_);
-  }
-
-  static hasInner(obj_: any): obj_ is UniffiThrownObject<CreateRequestError> {
-    return (
-      UniffiThrownObject.instanceOf(obj_) &&
-      CreateRequestError.instanceOf(obj_.inner)
-    );
-  }
-
-  static getInner(
-    err: UniffiThrownObject<CreateRequestError>
-  ): CreateRequestError {
-    return err.inner;
-  }
-}
-
-const uniffiTypeCreateRequestErrorObjectFactory: UniffiObjectFactory<CreateRequestErrorLike> =
-  (() => {
-    return {
-      create(pointer: UniffiHandle): CreateRequestErrorLike {
-        const instance = Object.create(CreateRequestError.prototype);
-        instance[pointerLiteralSymbol] = pointer;
-        instance[destructorGuardSymbol] = this.bless(pointer);
-        instance[uniffiTypeNameSymbol] = "CreateRequestError";
-        return instance;
-      },
-
-      bless(p: UniffiHandle): UniffiGcObject {
-        return uniffiCaller.rustCall(
-          /*caller:*/ (status) =>
-            nativeModule().ubrn_uniffi_internal_fn_method_createrequesterror_ffi__bless_pointer(
-              p,
-              status
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      unbless(ptr_: UniffiGcObject) {
-        ptr_.markDestroyed();
-      },
-
-      pointer(obj_: CreateRequestErrorLike): UniffiHandle {
-        if ((obj_ as any)[destructorGuardSymbol] === undefined) {
-          throw new UniffiInternalError.UnexpectedNullPointer();
-        }
-        return (obj_ as any)[pointerLiteralSymbol];
-      },
-
-      clonePointer(obj_: CreateRequestErrorLike): UniffiHandle {
-        const pointer = this.pointer(obj_);
-        return uniffiCaller.rustCall(
-          /*caller:*/ (callStatus) =>
-            nativeModule().ubrn_uniffi_payjoin_ffi_fn_clone_createrequesterror(
-              pointer,
-              callStatus
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      freePointer(pointer: UniffiHandle): void {
-        uniffiCaller.rustCall(
-          /*caller:*/ (callStatus) =>
-            nativeModule().ubrn_uniffi_payjoin_ffi_fn_free_createrequesterror(
-              pointer,
-              callStatus
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      isConcreteType(obj_: any): obj_ is CreateRequestErrorLike {
-        return (
-          obj_[destructorGuardSymbol] &&
-          obj_[uniffiTypeNameSymbol] === "CreateRequestError"
-        );
-      },
-    };
-  })();
-const FfiConverterTypeCreateRequestError = new FfiConverterObject(
-  uniffiTypeCreateRequestErrorObjectFactory
-);
-const FfiConverterTypeCreateRequestError__as_error =
-  new FfiConverterObjectAsError(
-    "CreateRequestError",
-    FfiConverterTypeCreateRequestError
-  );
-
 export interface PollingForProposalTransitionLike {
   save(
     persister: JsonSenderSessionPersister
@@ -17810,6 +18458,334 @@ const FfiConverterTypePollingForProposalTransitionOutcome = (() => {
           size += FfiConverterTypePollingForProposal.allocationSize(
             inner.inner
           );
+          return size;
+        }
+        default:
+          throw new UniffiInternalError.UnexpectedEnumCase();
+      }
+    }
+  }
+  return new FFIConverter();
+})();
+
+export interface InitialReceiveTransitionLike {
+  save(persister: JsonReceiverSessionPersister): /*throws*/ InitializedLike;
+  saveAsync(
+    persister: JsonReceiverSessionPersisterAsync,
+    asyncOpts_?: { signal: AbortSignal }
+  ): /*throws*/ Promise<InitializedLike>;
+}
+/**
+ * @deprecated Use `InitialReceiveTransitionLike` instead.
+ */
+export type InitialReceiveTransitionInterface = InitialReceiveTransitionLike;
+
+export class InitialReceiveTransition
+  extends UniffiAbstractObject
+  implements InitialReceiveTransitionLike
+{
+  readonly [uniffiTypeNameSymbol] = "InitialReceiveTransition";
+  readonly [destructorGuardSymbol]: UniffiGcObject;
+  readonly [pointerLiteralSymbol]: UniffiHandle;
+  // No primary constructor declared for this class.
+  private constructor(pointer: UniffiHandle) {
+    super();
+    this[pointerLiteralSymbol] = pointer;
+    this[destructorGuardSymbol] =
+      uniffiTypeInitialReceiveTransitionObjectFactory.bless(pointer);
+  }
+
+  save(persister: JsonReceiverSessionPersister): InitializedLike /*throws*/ {
+    return FfiConverterTypeInitialized.lift(
+      uniffiCaller.rustCallWithError(
+        /*liftError:*/ FfiConverterTypeForeignError.lift.bind(
+          FfiConverterTypeForeignError
+        ),
+        /*caller:*/ (callStatus) => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_initialreceivetransition_save(
+            uniffiTypeInitialReceiveTransitionObjectFactory.clonePointer(this),
+            FfiConverterTypeJsonReceiverSessionPersister.lower(
+              persister,
+              nativeModule().rustbuffer_alloc
+            ),
+            callStatus
+          );
+        },
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+      )
+    );
+  }
+
+  async saveAsync(
+    persister: JsonReceiverSessionPersisterAsync,
+    asyncOpts_?: { signal: AbortSignal }
+  ): Promise<InitializedLike> /*throws*/ {
+    const __stack = uniffiIsDebug ? new Error().stack : undefined;
+    try {
+      return await uniffiRustCallAsync(
+        /*rustCaller:*/ uniffiCaller,
+        /*rustFutureFunc:*/ () => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_initialreceivetransition_save_async(
+            uniffiTypeInitialReceiveTransitionObjectFactory.clonePointer(this),
+            FfiConverterTypeJsonReceiverSessionPersisterAsync.lower(
+              persister,
+              nativeModule().rustbuffer_alloc
+            )
+          );
+        },
+        /*pollFunc:*/ nativeModule().ubrn_ffi_payjoin_ffi_rust_future_poll_u64,
+        /*cancelFunc:*/ nativeModule()
+          .ubrn_ffi_payjoin_ffi_rust_future_cancel_u64,
+        /*completeFunc:*/ nativeModule()
+          .ubrn_ffi_payjoin_ffi_rust_future_complete_u64,
+        /*freeFunc:*/ nativeModule().ubrn_ffi_payjoin_ffi_rust_future_free_u64,
+        // Async returns always go through the JS-side converter: the
+        // FFI symbol returns the future handle (u64), and the user-level
+        // RustBuffer comes back via the shared `rust_future_complete_*`
+        // export. The bytes the runtime hands back must be deserialized
+        // here using the per-callable return-type converter.
+        /*liftFunc:*/ FfiConverterTypeInitialized.lift.bind(
+          FfiConverterTypeInitialized
+        ),
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
+        /*asyncOpts:*/ asyncOpts_,
+        /*errorHandler:*/ FfiConverterTypeForeignError.lift.bind(
+          FfiConverterTypeForeignError
+        )
+      );
+    } catch (__error: any) {
+      if (uniffiIsDebug && __error instanceof Error) {
+        __error.stack = __stack;
+      }
+      throw __error;
+    }
+  }
+
+  uniffiDestroy(): void {
+    const ptr = (this as any)[destructorGuardSymbol];
+    if (ptr !== undefined) {
+      const pointer =
+        uniffiTypeInitialReceiveTransitionObjectFactory.pointer(this);
+      uniffiTypeInitialReceiveTransitionObjectFactory.freePointer(pointer);
+      uniffiTypeInitialReceiveTransitionObjectFactory.unbless(ptr);
+      delete (this as any)[destructorGuardSymbol];
+    }
+  }
+
+  static instanceOf(obj_: any): obj_ is InitialReceiveTransition {
+    return uniffiTypeInitialReceiveTransitionObjectFactory.isConcreteType(obj_);
+  }
+}
+
+const uniffiTypeInitialReceiveTransitionObjectFactory: UniffiObjectFactory<InitialReceiveTransitionLike> =
+  (() => {
+    return {
+      create(pointer: UniffiHandle): InitialReceiveTransitionLike {
+        const instance = Object.create(InitialReceiveTransition.prototype);
+        instance[pointerLiteralSymbol] = pointer;
+        instance[destructorGuardSymbol] = this.bless(pointer);
+        instance[uniffiTypeNameSymbol] = "InitialReceiveTransition";
+        return instance;
+      },
+
+      bless(p: UniffiHandle): UniffiGcObject {
+        return uniffiCaller.rustCall(
+          /*caller:*/ (status) =>
+            nativeModule().ubrn_uniffi_internal_fn_method_initialreceivetransition_ffi__bless_pointer(
+              p,
+              status
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      unbless(ptr_: UniffiGcObject) {
+        ptr_.markDestroyed();
+      },
+
+      pointer(obj_: InitialReceiveTransitionLike): UniffiHandle {
+        if ((obj_ as any)[destructorGuardSymbol] === undefined) {
+          throw new UniffiInternalError.UnexpectedNullPointer();
+        }
+        return (obj_ as any)[pointerLiteralSymbol];
+      },
+
+      clonePointer(obj_: InitialReceiveTransitionLike): UniffiHandle {
+        const pointer = this.pointer(obj_);
+        return uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_clone_initialreceivetransition(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      freePointer(pointer: UniffiHandle): void {
+        uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_free_initialreceivetransition(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      isConcreteType(obj_: any): obj_ is InitialReceiveTransitionLike {
+        return (
+          obj_[destructorGuardSymbol] &&
+          obj_[uniffiTypeNameSymbol] === "InitialReceiveTransition"
+        );
+      },
+    };
+  })();
+const FfiConverterTypeInitialReceiveTransition = new FfiConverterObject(
+  uniffiTypeInitialReceiveTransitionObjectFactory
+);
+
+// Enum: PqKeyPostStep
+export enum PqKeyPostStep_Tags {
+  Stored = "Stored",
+  Retry = "Retry",
+}
+/**
+ * The outcome of [`PqReceiverBuilder::process_key_response`].
+ */
+export const PqKeyPostStep = (() => {
+  type Stored__interface = {
+    tag: PqKeyPostStep_Tags.Stored;
+    inner: Readonly<{ inner: InitialReceiveTransitionLike }>;
+  };
+  /**
+   * The directory stored the key message. Saving the transition starts a session whose
+   * Payjoin URI offers the post-quantum layer.
+   */
+  class Stored_ extends UniffiEnum implements Stored__interface {
+    /**
+     * @private
+     * This field is private and should not be used, use `tag` instead.
+     */
+    readonly [uniffiTypeNameSymbol] = "PqKeyPostStep";
+    readonly tag = PqKeyPostStep_Tags.Stored;
+    readonly inner: Readonly<{ inner: InitialReceiveTransitionLike }>;
+    constructor(inner: { inner: InitialReceiveTransitionLike }) {
+      super("PqKeyPostStep", "Stored");
+
+      this.inner = Object.freeze(inner);
+    }
+    static new(inner: { inner: InitialReceiveTransitionLike }): Stored_ {
+      return new Stored_(inner);
+    }
+
+    static instanceOf(obj: any): obj is Stored_ {
+      return obj.tag === PqKeyPostStep_Tags.Stored;
+    }
+  }
+
+  type Retry__interface = {
+    tag: PqKeyPostStep_Tags.Retry;
+    inner: Readonly<{ inner: ProtocolErrorLike }>;
+  };
+  /**
+   * The exchange failed in a way another request may cure, such as a server error status or a
+   * response that failed OHTTP decapsulation, which the relay may have caused. Ask again with
+   * the same [`PqReceiverBuilder`].
+   */
+  class Retry_ extends UniffiEnum implements Retry__interface {
+    /**
+     * @private
+     * This field is private and should not be used, use `tag` instead.
+     */
+    readonly [uniffiTypeNameSymbol] = "PqKeyPostStep";
+    readonly tag = PqKeyPostStep_Tags.Retry;
+    readonly inner: Readonly<{ inner: ProtocolErrorLike }>;
+    constructor(inner: { inner: ProtocolErrorLike }) {
+      super("PqKeyPostStep", "Retry");
+
+      this.inner = Object.freeze(inner);
+    }
+    static new(inner: { inner: ProtocolErrorLike }): Retry_ {
+      return new Retry_(inner);
+    }
+
+    static instanceOf(obj: any): obj is Retry_ {
+      return obj.tag === PqKeyPostStep_Tags.Retry;
+    }
+  }
+
+  function instanceOf(obj: any): obj is PqKeyPostStep {
+    return obj[uniffiTypeNameSymbol] === "PqKeyPostStep";
+  }
+
+  return Object.freeze({
+    instanceOf,
+    Stored: Stored_,
+    Retry: Retry_,
+  });
+})();
+/**
+ * The outcome of [`PqReceiverBuilder::process_key_response`].
+ */
+export type PqKeyPostStep = InstanceType<
+  (typeof PqKeyPostStep)["Stored" | "Retry"]
+>;
+
+// FfiConverter for enum PqKeyPostStep
+const FfiConverterTypePqKeyPostStep = (() => {
+  type TypeName = PqKeyPostStep;
+  class FFIConverter extends AbstractFfiConverterByteArray<TypeName> {
+    readFromCursor(c: Cursor): TypeName {
+      switch (c.readI32()) {
+        case 1:
+          return new PqKeyPostStep.Stored({
+            inner: FfiConverterTypeInitialReceiveTransition.readFromCursor(c),
+          });
+        case 2:
+          return new PqKeyPostStep.Retry({
+            inner: FfiConverterTypeProtocolError.readFromCursor(c),
+          });
+        default:
+          throw new UniffiInternalError.UnexpectedEnumCase();
+      }
+    }
+    writeIntoCursor(value: TypeName, c: Cursor): void {
+      switch (value.tag) {
+        case PqKeyPostStep_Tags.Stored: {
+          c.writeI32(1);
+          const inner = value.inner;
+          FfiConverterTypeInitialReceiveTransition.writeIntoCursor(
+            inner.inner,
+            c
+          );
+          return;
+        }
+        case PqKeyPostStep_Tags.Retry: {
+          c.writeI32(2);
+          const inner = value.inner;
+          FfiConverterTypeProtocolError.writeIntoCursor(inner.inner, c);
+          return;
+        }
+        default:
+          // Throwing from here means that PqKeyPostStep_Tags hasn't matched an ordinal.
+          throw new UniffiInternalError.UnexpectedEnumCase();
+      }
+    }
+    allocationSize(value: TypeName): number {
+      switch (value.tag) {
+        case PqKeyPostStep_Tags.Stored: {
+          const inner = value.inner;
+          let size = 4;
+          size += FfiConverterTypeInitialReceiveTransition.allocationSize(
+            inner.inner
+          );
+          return size;
+        }
+        case PqKeyPostStep_Tags.Retry: {
+          const inner = value.inner;
+          let size = 4;
+          size += FfiConverterTypeProtocolError.allocationSize(inner.inner);
           return size;
         }
         default:
@@ -20343,183 +21319,6 @@ const FfiConverterTypeFeeRateError__as_error = new FfiConverterObjectAsError(
   FfiConverterTypeFeeRateError
 );
 
-export interface InitialReceiveTransitionLike {
-  save(persister: JsonReceiverSessionPersister): /*throws*/ InitializedLike;
-  saveAsync(
-    persister: JsonReceiverSessionPersisterAsync,
-    asyncOpts_?: { signal: AbortSignal }
-  ): /*throws*/ Promise<InitializedLike>;
-}
-/**
- * @deprecated Use `InitialReceiveTransitionLike` instead.
- */
-export type InitialReceiveTransitionInterface = InitialReceiveTransitionLike;
-
-export class InitialReceiveTransition
-  extends UniffiAbstractObject
-  implements InitialReceiveTransitionLike
-{
-  readonly [uniffiTypeNameSymbol] = "InitialReceiveTransition";
-  readonly [destructorGuardSymbol]: UniffiGcObject;
-  readonly [pointerLiteralSymbol]: UniffiHandle;
-  // No primary constructor declared for this class.
-  private constructor(pointer: UniffiHandle) {
-    super();
-    this[pointerLiteralSymbol] = pointer;
-    this[destructorGuardSymbol] =
-      uniffiTypeInitialReceiveTransitionObjectFactory.bless(pointer);
-  }
-
-  save(persister: JsonReceiverSessionPersister): InitializedLike /*throws*/ {
-    return FfiConverterTypeInitialized.lift(
-      uniffiCaller.rustCallWithError(
-        /*liftError:*/ FfiConverterTypeForeignError.lift.bind(
-          FfiConverterTypeForeignError
-        ),
-        /*caller:*/ (callStatus) => {
-          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_initialreceivetransition_save(
-            uniffiTypeInitialReceiveTransitionObjectFactory.clonePointer(this),
-            FfiConverterTypeJsonReceiverSessionPersister.lower(
-              persister,
-              nativeModule().rustbuffer_alloc
-            ),
-            callStatus
-          );
-        },
-        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
-      )
-    );
-  }
-
-  async saveAsync(
-    persister: JsonReceiverSessionPersisterAsync,
-    asyncOpts_?: { signal: AbortSignal }
-  ): Promise<InitializedLike> /*throws*/ {
-    const __stack = uniffiIsDebug ? new Error().stack : undefined;
-    try {
-      return await uniffiRustCallAsync(
-        /*rustCaller:*/ uniffiCaller,
-        /*rustFutureFunc:*/ () => {
-          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_initialreceivetransition_save_async(
-            uniffiTypeInitialReceiveTransitionObjectFactory.clonePointer(this),
-            FfiConverterTypeJsonReceiverSessionPersisterAsync.lower(
-              persister,
-              nativeModule().rustbuffer_alloc
-            )
-          );
-        },
-        /*pollFunc:*/ nativeModule().ubrn_ffi_payjoin_ffi_rust_future_poll_u64,
-        /*cancelFunc:*/ nativeModule()
-          .ubrn_ffi_payjoin_ffi_rust_future_cancel_u64,
-        /*completeFunc:*/ nativeModule()
-          .ubrn_ffi_payjoin_ffi_rust_future_complete_u64,
-        /*freeFunc:*/ nativeModule().ubrn_ffi_payjoin_ffi_rust_future_free_u64,
-        // Async returns always go through the JS-side converter: the
-        // FFI symbol returns the future handle (u64), and the user-level
-        // RustBuffer comes back via the shared `rust_future_complete_*`
-        // export. The bytes the runtime hands back must be deserialized
-        // here using the per-callable return-type converter.
-        /*liftFunc:*/ FfiConverterTypeInitialized.lift.bind(
-          FfiConverterTypeInitialized
-        ),
-        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString),
-        /*asyncOpts:*/ asyncOpts_,
-        /*errorHandler:*/ FfiConverterTypeForeignError.lift.bind(
-          FfiConverterTypeForeignError
-        )
-      );
-    } catch (__error: any) {
-      if (uniffiIsDebug && __error instanceof Error) {
-        __error.stack = __stack;
-      }
-      throw __error;
-    }
-  }
-
-  uniffiDestroy(): void {
-    const ptr = (this as any)[destructorGuardSymbol];
-    if (ptr !== undefined) {
-      const pointer =
-        uniffiTypeInitialReceiveTransitionObjectFactory.pointer(this);
-      uniffiTypeInitialReceiveTransitionObjectFactory.freePointer(pointer);
-      uniffiTypeInitialReceiveTransitionObjectFactory.unbless(ptr);
-      delete (this as any)[destructorGuardSymbol];
-    }
-  }
-
-  static instanceOf(obj_: any): obj_ is InitialReceiveTransition {
-    return uniffiTypeInitialReceiveTransitionObjectFactory.isConcreteType(obj_);
-  }
-}
-
-const uniffiTypeInitialReceiveTransitionObjectFactory: UniffiObjectFactory<InitialReceiveTransitionLike> =
-  (() => {
-    return {
-      create(pointer: UniffiHandle): InitialReceiveTransitionLike {
-        const instance = Object.create(InitialReceiveTransition.prototype);
-        instance[pointerLiteralSymbol] = pointer;
-        instance[destructorGuardSymbol] = this.bless(pointer);
-        instance[uniffiTypeNameSymbol] = "InitialReceiveTransition";
-        return instance;
-      },
-
-      bless(p: UniffiHandle): UniffiGcObject {
-        return uniffiCaller.rustCall(
-          /*caller:*/ (status) =>
-            nativeModule().ubrn_uniffi_internal_fn_method_initialreceivetransition_ffi__bless_pointer(
-              p,
-              status
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      unbless(ptr_: UniffiGcObject) {
-        ptr_.markDestroyed();
-      },
-
-      pointer(obj_: InitialReceiveTransitionLike): UniffiHandle {
-        if ((obj_ as any)[destructorGuardSymbol] === undefined) {
-          throw new UniffiInternalError.UnexpectedNullPointer();
-        }
-        return (obj_ as any)[pointerLiteralSymbol];
-      },
-
-      clonePointer(obj_: InitialReceiveTransitionLike): UniffiHandle {
-        const pointer = this.pointer(obj_);
-        return uniffiCaller.rustCall(
-          /*caller:*/ (callStatus) =>
-            nativeModule().ubrn_uniffi_payjoin_ffi_fn_clone_initialreceivetransition(
-              pointer,
-              callStatus
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      freePointer(pointer: UniffiHandle): void {
-        uniffiCaller.rustCall(
-          /*caller:*/ (callStatus) =>
-            nativeModule().ubrn_uniffi_payjoin_ffi_fn_free_initialreceivetransition(
-              pointer,
-              callStatus
-            ),
-          /*liftString:*/ FfiConverterString.lift
-        );
-      },
-
-      isConcreteType(obj_: any): obj_ is InitialReceiveTransitionLike {
-        return (
-          obj_[destructorGuardSymbol] &&
-          obj_[uniffiTypeNameSymbol] === "InitialReceiveTransition"
-        );
-      },
-    };
-  })();
-const FfiConverterTypeInitialReceiveTransition = new FfiConverterObject(
-  uniffiTypeInitialReceiveTransitionObjectFactory
-);
-
 export interface InitialSendTransitionLike {
   save(persister: JsonSenderSessionPersister): /*throws*/ WithReplyKeyLike;
   saveAsync(
@@ -21007,12 +21806,18 @@ const FfiConverterTypeOhttpError__as_error = new FfiConverterObjectAsError(
   FfiConverterTypeOhttpError
 );
 
+/**
+ * A directory's secp256k1 OHTTP key configuration.
+ */
 export interface OhttpKeysLike {}
 /**
  * @deprecated Use `OhttpKeysLike` instead.
  */
 export type OhttpKeysInterface = OhttpKeysLike;
 
+/**
+ * A directory's secp256k1 OHTTP key configuration.
+ */
 export class OhttpKeys extends UniffiAbstractObject implements OhttpKeysLike {
   readonly [uniffiTypeNameSymbol] = "OhttpKeys";
   readonly [destructorGuardSymbol]: UniffiGcObject;
@@ -21027,6 +21832,9 @@ export class OhttpKeys extends UniffiAbstractObject implements OhttpKeysLike {
 
   /**
    * Decode an OHTTP KeyConfig
+   *
+   * The configuration's KEM must be DHKEM(secp256k1, HKDF-SHA256), the only one payjoin
+   * encodes these keys for.
    */
   static decode(bytes: ArrayBuffer): OhttpKeysLike /*throws*/ {
     return FfiConverterTypeOhttpKeys.lift(
@@ -21435,6 +22243,210 @@ const FfiConverterTypePjParam = new FfiConverterObject(
   uniffiTypePjParamObjectFactory
 );
 
+/**
+ * A receiver session that offers BIP 77's post-quantum layer, before its key message is stored
+ * at the directory.
+ *
+ * Returned by [`ReceiverBuilder::with_post_quantum`]. Nothing is persisted until the key message
+ * is stored, so an interrupted exchange starts over with a new [`ReceiverBuilder`].
+ */
+export interface PqReceiverBuilderLike {
+  /**
+   * Construct an OHTTP encapsulated POST request that stores the key message at the directory.
+   *
+   * The key message is the same every time, so posting it again is harmless.
+   */
+  createKeyRequest(ohttpRelay: string): /*throws*/ RequestResponse;
+  /**
+   * Process the directory's response to the key message request.
+   *
+   * An error is fatal: asking again would get the same answer. An error that another request
+   * may cure is returned in [`PqKeyPostStep::Retry`].
+   */
+  processKeyResponse(
+    body: ArrayBuffer,
+    ctx: ClientResponseLike
+  ): /*throws*/ PqKeyPostStep;
+}
+/**
+ * @deprecated Use `PqReceiverBuilderLike` instead.
+ */
+export type PqReceiverBuilderInterface = PqReceiverBuilderLike;
+
+/**
+ * A receiver session that offers BIP 77's post-quantum layer, before its key message is stored
+ * at the directory.
+ *
+ * Returned by [`ReceiverBuilder::with_post_quantum`]. Nothing is persisted until the key message
+ * is stored, so an interrupted exchange starts over with a new [`ReceiverBuilder`].
+ */
+export class PqReceiverBuilder
+  extends UniffiAbstractObject
+  implements PqReceiverBuilderLike
+{
+  readonly [uniffiTypeNameSymbol] = "PqReceiverBuilder";
+  readonly [destructorGuardSymbol]: UniffiGcObject;
+  readonly [pointerLiteralSymbol]: UniffiHandle;
+  // No primary constructor declared for this class.
+  private constructor(pointer: UniffiHandle) {
+    super();
+    this[pointerLiteralSymbol] = pointer;
+    this[destructorGuardSymbol] =
+      uniffiTypePqReceiverBuilderObjectFactory.bless(pointer);
+  }
+
+  /**
+   * Construct an OHTTP encapsulated POST request that stores the key message at the directory.
+   *
+   * The key message is the same every time, so posting it again is harmless.
+   */
+  createKeyRequest(ohttpRelay: string): RequestResponse /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeReceiverCreateRequestError__as_error.lift.bind(
+        FfiConverterTypeReceiverCreateRequestError__as_error
+      ),
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_pqreceiverbuilder_create_key_request(
+          uniffiTypePqReceiverBuilderObjectFactory.clonePointer(this),
+          FfiConverterString.lower(ohttpRelay, nativeModule().rustbuffer_alloc),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterTypeRequestResponse.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  /**
+   * Process the directory's response to the key message request.
+   *
+   * An error is fatal: asking again would get the same answer. An error that another request
+   * may cure is returned in [`PqKeyPostStep::Retry`].
+   */
+  processKeyResponse(
+    body: ArrayBuffer,
+    ctx: ClientResponseLike
+  ): PqKeyPostStep /*throws*/ {
+    const __rb: Uint8Array = uniffiCaller.rustCallWithError(
+      /*liftError:*/ FfiConverterTypeReceiverError.lift.bind(
+        FfiConverterTypeReceiverError
+      ),
+      /*caller:*/ (callStatus) => {
+        return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_pqreceiverbuilder_process_key_response(
+          uniffiTypePqReceiverBuilderObjectFactory.clonePointer(this),
+          FfiConverterArrayBuffer.lower(body, nativeModule().rustbuffer_alloc),
+          FfiConverterTypeClientResponse.lower(
+            ctx,
+            nativeModule().rustbuffer_alloc
+          ),
+          callStatus
+        );
+      },
+      /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+    );
+    try {
+      return FfiConverterTypePqKeyPostStep.lift(__rb);
+    } finally {
+      nativeModule().rustbuffer_free(__rb);
+    }
+  }
+
+  uniffiDestroy(): void {
+    const ptr = (this as any)[destructorGuardSymbol];
+    if (ptr !== undefined) {
+      const pointer = uniffiTypePqReceiverBuilderObjectFactory.pointer(this);
+      uniffiTypePqReceiverBuilderObjectFactory.freePointer(pointer);
+      uniffiTypePqReceiverBuilderObjectFactory.unbless(ptr);
+      delete (this as any)[destructorGuardSymbol];
+    }
+  }
+
+  static instanceOf(obj_: any): obj_ is PqReceiverBuilder {
+    return uniffiTypePqReceiverBuilderObjectFactory.isConcreteType(obj_);
+  }
+}
+
+const uniffiTypePqReceiverBuilderObjectFactory: UniffiObjectFactory<PqReceiverBuilderLike> =
+  (() => {
+    return {
+      create(pointer: UniffiHandle): PqReceiverBuilderLike {
+        const instance = Object.create(PqReceiverBuilder.prototype);
+        instance[pointerLiteralSymbol] = pointer;
+        instance[destructorGuardSymbol] = this.bless(pointer);
+        instance[uniffiTypeNameSymbol] = "PqReceiverBuilder";
+        return instance;
+      },
+
+      bless(p: UniffiHandle): UniffiGcObject {
+        return uniffiCaller.rustCall(
+          /*caller:*/ (status) =>
+            nativeModule().ubrn_uniffi_internal_fn_method_pqreceiverbuilder_ffi__bless_pointer(
+              p,
+              status
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      unbless(ptr_: UniffiGcObject) {
+        ptr_.markDestroyed();
+      },
+
+      pointer(obj_: PqReceiverBuilderLike): UniffiHandle {
+        if ((obj_ as any)[destructorGuardSymbol] === undefined) {
+          throw new UniffiInternalError.UnexpectedNullPointer();
+        }
+        return (obj_ as any)[pointerLiteralSymbol];
+      },
+
+      clonePointer(obj_: PqReceiverBuilderLike): UniffiHandle {
+        const pointer = this.pointer(obj_);
+        return uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_clone_pqreceiverbuilder(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      freePointer(pointer: UniffiHandle): void {
+        uniffiCaller.rustCall(
+          /*caller:*/ (callStatus) =>
+            nativeModule().ubrn_uniffi_payjoin_ffi_fn_free_pqreceiverbuilder(
+              pointer,
+              callStatus
+            ),
+          /*liftString:*/ FfiConverterString.lift
+        );
+      },
+
+      isConcreteType(obj_: any): obj_ is PqReceiverBuilderLike {
+        return (
+          obj_[destructorGuardSymbol] &&
+          obj_[uniffiTypeNameSymbol] === "PqReceiverBuilder"
+        );
+      },
+    };
+  })();
+const FfiConverterTypePqReceiverBuilder = new FfiConverterObject(
+  uniffiTypePqReceiverBuilderObjectFactory
+);
+
+/**
+ * A builder for a BIP 77 (v2) receiver session.
+ *
+ * It takes the address to be paid, the directory the session runs over and that directory's
+ * OHTTP keys, and [`ReceiverBuilder::build`] makes a classic session. To offer BIP 77's
+ * post-quantum layer instead, call [`ReceiverBuilder::with_post_quantum`], which gives back the
+ * session's [`InitialReceiveTransition`] once the receiver's key message is stored. Set the
+ * amount, expiration and maximum fee rate before that call.
+ */
 export interface ReceiverBuilderLike {
   build(): InitialReceiveTransitionLike;
   withAmount(amountSats: bigint): /*throws*/ ReceiverBuilderLike;
@@ -21445,12 +22457,31 @@ export interface ReceiverBuilderLike {
   withMaxFeeRate(
     maxEffectiveFeeRateSatPerVb: bigint
   ): /*throws*/ ReceiverBuilderLike;
+  /**
+   * Offer BIP 77's post-quantum layer in this session, committing the receiver key in the
+   * Payjoin URI to a fresh ML-KEM-768 key.
+   *
+   * The returned [`PqReceiverBuilder`] stores the receiver's key message at the directory and
+   * then gives back the session's initial state transition, which keeps this builder's amount,
+   * expiration and maximum fee rate. Senders that don't use the layer can still pay its Payjoin
+   * URI. A session built without this call is classic.
+   */
+  withPostQuantum(): PqReceiverBuilderLike;
 }
 /**
  * @deprecated Use `ReceiverBuilderLike` instead.
  */
 export type ReceiverBuilderInterface = ReceiverBuilderLike;
 
+/**
+ * A builder for a BIP 77 (v2) receiver session.
+ *
+ * It takes the address to be paid, the directory the session runs over and that directory's
+ * OHTTP keys, and [`ReceiverBuilder::build`] makes a classic session. To offer BIP 77's
+ * post-quantum layer instead, call [`ReceiverBuilder::with_post_quantum`], which gives back the
+ * session's [`InitialReceiveTransition`] once the receiver's key message is stored. Set the
+ * amount, expiration and maximum fee rate before that call.
+ */
 export class ReceiverBuilder
   extends UniffiAbstractObject
   implements ReceiverBuilderLike
@@ -21571,6 +22602,29 @@ export class ReceiverBuilder
               maxEffectiveFeeRateSatPerVb,
               nativeModule().rustbuffer_alloc
             ),
+            callStatus
+          );
+        },
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+      )
+    );
+  }
+
+  /**
+   * Offer BIP 77's post-quantum layer in this session, committing the receiver key in the
+   * Payjoin URI to a fresh ML-KEM-768 key.
+   *
+   * The returned [`PqReceiverBuilder`] stores the receiver's key message at the directory and
+   * then gives back the session's initial state transition, which keeps this builder's amount,
+   * expiration and maximum fee rate. Senders that don't use the layer can still pay its Payjoin
+   * URI. A session built without this call is classic.
+   */
+  withPostQuantum(): PqReceiverBuilderLike {
+    return FfiConverterTypePqReceiverBuilder.lift(
+      uniffiCaller.rustCall(
+        /*caller:*/ (callStatus) => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_receiverbuilder_with_post_quantum(
+            uniffiTypeReceiverBuilderObjectFactory.clonePointer(this),
             callStatus
           );
         },
@@ -22615,6 +23669,13 @@ export interface SenderBuilderLike {
     minFeeRateSatPerKwu: bigint,
     clampFeeContribution: boolean
   ): /*throws*/ InitialSendTransitionLike;
+  /**
+   * Use BIP 77's post-quantum layer in the session, with the receiver's keys from
+   * [`PqKeyFetch::process_response`].
+   *
+   * Fails if the keys were fetched for another receiver's URI.
+   */
+  withPqKeys(keys: PqKeysLike): /*throws*/ SenderBuilderLike;
 }
 /**
  * @deprecated Use `SenderBuilderLike` instead.
@@ -22781,6 +23842,30 @@ export class SenderBuilder
               clampFeeContribution,
               nativeModule().rustbuffer_alloc
             ),
+            callStatus
+          );
+        },
+        /*liftString:*/ FfiConverterString.lift.bind(FfiConverterString)
+      )
+    );
+  }
+
+  /**
+   * Use BIP 77's post-quantum layer in the session, with the receiver's keys from
+   * [`PqKeyFetch::process_response`].
+   *
+   * Fails if the keys were fetched for another receiver's URI.
+   */
+  withPqKeys(keys: PqKeysLike): SenderBuilderLike /*throws*/ {
+    return FfiConverterTypeSenderBuilder.lift(
+      uniffiCaller.rustCallWithError(
+        /*liftError:*/ FfiConverterTypeSenderInputError.lift.bind(
+          FfiConverterTypeSenderInputError
+        ),
+        /*caller:*/ (callStatus) => {
+          return nativeModule().ubrn_uniffi_payjoin_ffi_fn_method_senderbuilder_with_pq_keys(
+            uniffiTypeSenderBuilderObjectFactory.clonePointer(this),
+            FfiConverterTypePqKeys.lower(keys, nativeModule().rustbuffer_alloc),
             callStatus
           );
         },
@@ -24505,6 +25590,11 @@ const FfiConverterSequenceTypeInputOwnedChecklistItem = new FfiConverterArray(
   FfiConverterTypeInputOwnedChecklistItem
 );
 
+// FfiConverter for PqKeyFetchLike | undefined
+const FfiConverterOptionalTypePqKeyFetch = new FfiConverterOptional(
+  FfiConverterTypePqKeyFetch
+);
+
 // FfiConverter for string | undefined
 const FfiConverterOptionalString = new FfiConverterOptional(FfiConverterString);
 
@@ -24696,6 +25786,14 @@ function uniffiEnsureInitialized() {
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_createrequesterror_is_expired"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_decapsulationerror_is_ohttp_decapsulation_failure() !==
+    27634
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_decapsulationerror_is_ohttp_decapsulation_failure"
     );
   }
   if (
@@ -25067,14 +26165,6 @@ function uniffiEnsureInitialized() {
     );
   }
   if (
-    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_extract_tx_to_schedule_broadcast() !==
-    3567
-  ) {
-    throw new UniffiInternalError.ApiChecksumMismatch(
-      "uniffi_payjoin_ffi_checksum_method_maybeinputsowned_extract_tx_to_schedule_broadcast"
-    );
-  }
-  if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_inputs_owned_checklist() !==
     43607
   ) {
@@ -25188,7 +26278,7 @@ function uniffiEnsureInitialized() {
   }
   if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_constructor_ohttpkeys_decode() !==
-    15251
+    5808
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_constructor_ohttpkeys_decode"
@@ -25395,8 +26485,16 @@ function uniffiEnsureInitialized() {
     );
   }
   if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_pjuri_pq_key_fetch() !==
+    13101
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_pjuri_pq_key_fetch"
+    );
+  }
+  if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_pjuri_set_amount_sats() !==
-    1859
+    44354
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_pjuri_set_amount_sats"
@@ -25443,11 +26541,51 @@ function uniffiEnsureInitialized() {
     );
   }
   if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_pqkeyfetch_create_request() !==
+    26608
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_pqkeyfetch_create_request"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_pqkeyfetch_process_response() !==
+    24823
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_pqkeyfetch_process_response"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_pqreceiverbuilder_create_key_request() !==
+    41616
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_pqreceiverbuilder_create_key_request"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_pqreceiverbuilder_process_key_response() !==
+    26213
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_pqreceiverbuilder_process_key_response"
+    );
+  }
+  if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_processpsbt_callback() !==
     48978
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_processpsbt_callback"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_protocolerror_is_ohttp_decapsulation_failure() !==
+    3025
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_protocolerror_is_ohttp_decapsulation_failure"
     );
   }
   if (
@@ -25552,6 +26690,14 @@ function uniffiEnsureInitialized() {
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_receiverbuilder_with_max_fee_rate"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_receiverbuilder_with_post_quantum() !==
+    5532
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_receiverbuilder_with_post_quantum"
     );
   }
   if (
@@ -25688,6 +26834,14 @@ function uniffiEnsureInitialized() {
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_senderbuilder_build_with_additional_fee"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_senderbuilder_with_pq_keys() !==
+    56902
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_senderbuilder_with_pq_keys"
     );
   }
   if (
@@ -25836,7 +26990,7 @@ function uniffiEnsureInitialized() {
   }
   if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_uncheckedoriginalpayload_check_broadcast_suitability() !==
-    57068
+    18077
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_uncheckedoriginalpayload_check_broadcast_suitability"
@@ -25844,7 +26998,7 @@ function uniffiEnsureInitialized() {
   }
   if (
     nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_uncheckedoriginalpayload_extract_tx_to_check_broadcast_suitability() !==
-    45688
+    31688
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_uncheckedoriginalpayload_extract_tx_to_check_broadcast_suitability"
@@ -25950,6 +27104,14 @@ function uniffiEnsureInitialized() {
   ) {
     throw new UniffiInternalError.ApiChecksumMismatch(
       "uniffi_payjoin_ffi_checksum_method_v1context_process_response"
+    );
+  }
+  if (
+    nativeModule().ubrn_uniffi_payjoin_ffi_checksum_method_validationerror_is_ohttp_decapsulation_failure() !==
+    26096
+  ) {
+    throw new UniffiInternalError.ApiChecksumMismatch(
+      "uniffi_payjoin_ffi_checksum_method_validationerror_is_ohttp_decapsulation_failure"
     );
   }
   if (
@@ -26275,6 +27437,11 @@ export default Object.freeze({
     FfiConverterTypePollingForProposal,
     FfiConverterTypePollingForProposalTransition,
     FfiConverterTypePollingForProposalTransitionOutcome,
+    FfiConverterTypePqKeyFetch,
+    FfiConverterTypePqKeyFetchStep,
+    FfiConverterTypePqKeyPostStep,
+    FfiConverterTypePqKeys,
+    FfiConverterTypePqReceiverBuilder,
     FfiConverterTypeProcessPsbt,
     FfiConverterTypeProtocolError,
     FfiConverterTypeProvisionalProposal,

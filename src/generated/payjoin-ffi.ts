@@ -596,6 +596,30 @@ interface NativeModuleInterface {
     ptr: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): void;
+  ubrn_uniffi_payjoin_ffi_fn_clone_pqkeyfetch(
+    ptr: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_free_pqkeyfetch(
+    ptr: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): void;
+  ubrn_uniffi_payjoin_ffi_fn_clone_pqkeys(
+    ptr: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_free_pqkeys(
+    ptr: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): void;
+  ubrn_uniffi_payjoin_ffi_fn_clone_pqreceiverbuilder(
+    ptr: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_free_pqreceiverbuilder(
+    ptr: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): void;
   ubrn_uniffi_payjoin_ffi_fn_clone_processpsbt(
     ptr: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -1102,6 +1126,10 @@ interface NativeModuleInterface {
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_decapsulationerror_is_ohttp_decapsulation_failure(
+    uniffiSelf: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): number;
   ubrn_uniffi_payjoin_ffi_fn_method_decapsulationerror_uniffi_trait_debug(
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -1366,10 +1394,6 @@ interface NativeModuleInterface {
     resolution: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
-  ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_extract_tx_to_schedule_broadcast(
-    uniffiSelf: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): Uint8Array;
   ubrn_uniffi_payjoin_ffi_fn_method_maybeinputsowned_inputs_owned_checklist(
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -1585,6 +1609,10 @@ interface NativeModuleInterface {
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_pjuri_pq_key_fetch(
+    uniffiSelf: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): Uint8Array;
   ubrn_uniffi_payjoin_ffi_fn_method_pjuri_set_amount_sats(
     uniffiSelf: bigint,
     amountSats: bigint,
@@ -1614,11 +1642,37 @@ interface NativeModuleInterface {
     uniffiSelf: bigint,
     persister: bigint
   ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_method_pqkeyfetch_create_request(
+    uniffiSelf: bigint,
+    ohttpRelay: Uint8Array,
+    uniffi_out_err: UniffiRustCallStatus
+  ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_pqkeyfetch_process_response(
+    uniffiSelf: bigint,
+    response: Uint8Array,
+    ohttpCtx: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_pqreceiverbuilder_create_key_request(
+    uniffiSelf: bigint,
+    ohttpRelay: Uint8Array,
+    uniffi_out_err: UniffiRustCallStatus
+  ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_pqreceiverbuilder_process_key_response(
+    uniffiSelf: bigint,
+    body: Uint8Array,
+    ctx: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): Uint8Array;
   ubrn_uniffi_payjoin_ffi_fn_method_processpsbt_callback(
     uniffiSelf: bigint,
     psbt: Uint8Array,
     uniffi_out_err: UniffiRustCallStatus
   ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_protocolerror_is_ohttp_decapsulation_failure(
+    uniffiSelf: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): number;
   ubrn_uniffi_payjoin_ffi_fn_method_protocolerror_uniffi_trait_debug(
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -1695,6 +1749,10 @@ interface NativeModuleInterface {
   ubrn_uniffi_payjoin_ffi_fn_method_receiverbuilder_with_max_fee_rate(
     uniffiSelf: bigint,
     maxEffectiveFeeRateSatPerVb: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_method_receiverbuilder_with_post_quantum(
+    uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
   ubrn_uniffi_payjoin_ffi_fn_method_receivercreaterequesterror_is_expired(
@@ -1786,6 +1844,11 @@ interface NativeModuleInterface {
     changeIndex: Uint8Array,
     minFeeRateSatPerKwu: bigint,
     clampFeeContribution: number,
+    uniffi_out_err: UniffiRustCallStatus
+  ): bigint;
+  ubrn_uniffi_payjoin_ffi_fn_method_senderbuilder_with_pq_keys(
+    uniffiSelf: bigint,
+    keys: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): bigint;
   ubrn_uniffi_payjoin_ffi_fn_method_sendercanceltransition_save(
@@ -1967,6 +2030,10 @@ interface NativeModuleInterface {
     response: Uint8Array,
     uniffi_out_err: UniffiRustCallStatus
   ): Uint8Array;
+  ubrn_uniffi_payjoin_ffi_fn_method_validationerror_is_ohttp_decapsulation_failure(
+    uniffiSelf: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): number;
   ubrn_uniffi_payjoin_ffi_fn_method_validationerror_uniffi_trait_debug(
     uniffiSelf: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -2140,6 +2207,7 @@ interface NativeModuleInterface {
   ubrn_uniffi_payjoin_ffi_checksum_method_closetransition_save(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_closetransition_save_async(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_createrequesterror_is_expired(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_decapsulationerror_is_ohttp_decapsulation_failure(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_hasreplyableerror_cancel(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_hasreplyableerror_create_error_request(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_hasreplyableerror_process_error_response(): number;
@@ -2186,7 +2254,6 @@ interface NativeModuleInterface {
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_check_inputs_not_owned(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_classify_tx(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_close_session(): number;
-  ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_extract_tx_to_schedule_broadcast(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsowned_inputs_owned_checklist(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsownedtransition_save(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_maybeinputsownedtransition_save_async(): number;
@@ -2227,13 +2294,19 @@ interface NativeModuleInterface {
   ubrn_uniffi_payjoin_ffi_checksum_method_pjuri_amount_sats(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_pjuri_as_string(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_pjuri_pj_endpoint(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_pjuri_pq_key_fetch(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_pjuri_set_amount_sats(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_pollingforproposal_cancel(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_pollingforproposal_create_poll_request(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_pollingforproposal_process_response(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_pollingforproposaltransition_save(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_pollingforproposaltransition_save_async(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_pqkeyfetch_create_request(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_pqkeyfetch_process_response(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_pqreceiverbuilder_create_key_request(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_pqreceiverbuilder_process_key_response(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_processpsbt_callback(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_protocolerror_is_ohttp_decapsulation_failure(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_cancel(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_classify_tx(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_provisionalproposal_close_session(): number;
@@ -2247,6 +2320,7 @@ interface NativeModuleInterface {
   ubrn_uniffi_payjoin_ffi_checksum_method_receiverbuilder_with_amount(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_receiverbuilder_with_expiration(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_receiverbuilder_with_max_fee_rate(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_receiverbuilder_with_post_quantum(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_receivercreaterequesterror_is_expired(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_receiverpendingfallback_close(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_receiverpendingfallback_fallback_tx(): number;
@@ -2264,6 +2338,7 @@ interface NativeModuleInterface {
   ubrn_uniffi_payjoin_ffi_checksum_method_senderbuilder_build_non_incentivizing(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_senderbuilder_build_recommended(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_senderbuilder_build_with_additional_fee(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_senderbuilder_with_pq_keys(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_sendercanceltransition_save(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_sendercanceltransition_save_async(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_senderpendingfallback_close(): number;
@@ -2297,6 +2372,7 @@ interface NativeModuleInterface {
   ubrn_uniffi_payjoin_ffi_checksum_method_url_as_string(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_url_query(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_v1context_process_response(): number;
+  ubrn_uniffi_payjoin_ffi_checksum_method_validationerror_is_ohttp_decapsulation_failure(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_apply_fee_range(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_cancel(): number;
   ubrn_uniffi_payjoin_ffi_checksum_method_wantsfeerange_classify_tx(): number;
@@ -2530,6 +2606,26 @@ interface NativeModuleInterface {
     pointer: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): UniffiGcObject;
+  ubrn_uniffi_internal_fn_method_createrequesterror_ffi__bless_pointer(
+    pointer: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): UniffiGcObject;
+  ubrn_uniffi_internal_fn_method_pqkeys_ffi__bless_pointer(
+    pointer: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): UniffiGcObject;
+  ubrn_uniffi_internal_fn_method_decapsulationerror_ffi__bless_pointer(
+    pointer: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): UniffiGcObject;
+  ubrn_uniffi_internal_fn_method_buildsendererror_ffi__bless_pointer(
+    pointer: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): UniffiGcObject;
+  ubrn_uniffi_internal_fn_method_pqkeyfetch_ffi__bless_pointer(
+    pointer: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): UniffiGcObject;
   ubrn_uniffi_internal_fn_method_pjuri_ffi__bless_pointer(
     pointer: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -2550,14 +2646,6 @@ interface NativeModuleInterface {
     pointer: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): UniffiGcObject;
-  ubrn_uniffi_internal_fn_method_decapsulationerror_ffi__bless_pointer(
-    pointer: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): UniffiGcObject;
-  ubrn_uniffi_internal_fn_method_buildsendererror_ffi__bless_pointer(
-    pointer: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): UniffiGcObject;
   ubrn_uniffi_internal_fn_method_jsonsendersessionpersisterasync_ffi__bless_pointer(
     pointer: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -2574,15 +2662,15 @@ interface NativeModuleInterface {
     pointer: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): UniffiGcObject;
-  ubrn_uniffi_internal_fn_method_createrequesterror_ffi__bless_pointer(
-    pointer: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): UniffiGcObject;
   ubrn_uniffi_internal_fn_method_pollingforproposaltransition_ffi__bless_pointer(
     pointer: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): UniffiGcObject;
   ubrn_uniffi_internal_fn_method_pollingforproposal_ffi__bless_pointer(
+    pointer: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): UniffiGcObject;
+  ubrn_uniffi_internal_fn_method_initialreceivetransition_ffi__bless_pointer(
     pointer: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): UniffiGcObject;
@@ -2614,10 +2702,6 @@ interface NativeModuleInterface {
     pointer: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): UniffiGcObject;
-  ubrn_uniffi_internal_fn_method_initialreceivetransition_ffi__bless_pointer(
-    pointer: bigint,
-    uniffi_out_err: UniffiRustCallStatus
-  ): UniffiGcObject;
   ubrn_uniffi_internal_fn_method_initialsendtransition_ffi__bless_pointer(
     pointer: bigint,
     uniffi_out_err: UniffiRustCallStatus
@@ -2639,6 +2723,10 @@ interface NativeModuleInterface {
     uniffi_out_err: UniffiRustCallStatus
   ): UniffiGcObject;
   ubrn_uniffi_internal_fn_method_pjparam_ffi__bless_pointer(
+    pointer: bigint,
+    uniffi_out_err: UniffiRustCallStatus
+  ): UniffiGcObject;
+  ubrn_uniffi_internal_fn_method_pqreceiverbuilder_ffi__bless_pointer(
     pointer: bigint,
     uniffi_out_err: UniffiRustCallStatus
   ): UniffiGcObject;
