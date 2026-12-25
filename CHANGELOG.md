@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file.
 
-## [Unreleased]
+## [0.9.0] - 2026-12-25
 
 Upstream upgrade to `payjoin 1.4.0` (`payjoin-ffi 0.27.0` at rev `e04260e`,
 the `payjoin-ffi-0.27.0` release tag). Adds BIP 77's optional post-quantum
